@@ -2,6 +2,22 @@
 
 Standalone Node.js / Express / MongoDB backend for a lehenga storefront and admin panel. React frontend code is maintained separately.
 
+**Companion frontend:** [sagar9098/lehengas_frontend](https://github.com/sagar9098/lehengas_frontend)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser[React / TypeScript storefront and admin] --> API[Express API]
+  API --> DB[(MongoDB replica set)]
+  API --> Media[Cloudinary images and transparent layers]
+  API --> Payments[Razorpay or Stripe]
+  Payments --> Webhooks[Signed webhook endpoints]
+  Webhooks --> API
+```
+
+The API owns authentication, role checks, prices, stock, rental availability, discounts, order snapshots and payment confirmation. Browser state is never trusted as the authoritative price or inventory source. Images and application data are separate: production media is stored in Cloudinary, while MongoDB stores URLs, layer transforms and commerce records.
+
 ## Run
 
 Requires Node.js 22.12+ (tested with Node 24).
@@ -102,3 +118,151 @@ src/server.js       Database connection and HTTP lifecycle
 tests/integration/  Commerce integration coverage
 assets/images/      Seed photography and separable PNG layers
 ```
+
+## Environment reference
+
+Copy `.env.example` to `.env` for local configuration. Host environment variables take precedence over file values.
+
+| Variable | Purpose / default |
+| --- | --- |
+| `NODE_ENV` | `development`; set `production` on the live host |
+| `PORT` | API port, default `4000` |
+| `HOST` | Optional bind address; default loopback in development, `0.0.0.0` in production |
+| `CLIENT_URL` | Exact allowed frontend origin, default `http://127.0.0.1:5174` |
+| `MONGODB_URI` | MongoDB replica-set/Atlas URI; required in production |
+| `MONGODB_DEV_PORT` | Port for a new embedded development database, default `55443` |
+| `JWT_SECRET` | At least 32 characters in production; development can generate a persisted local secret |
+| `INTEGRATION_ENCRYPTION_KEY` | Stable server secret for encrypted integration credentials; keep it backed up |
+| `ADMIN_EMAIL` | Administrator created by the seed command |
+| `ADMIN_PASSWORD` | New administrator password; required for production seeding |
+| `RAZORPAY_KEY_ID` | Razorpay account key ID |
+| `RAZORPAY_KEY_SECRET` | Razorpay account secret, server-side only |
+| `RAZORPAY_WEBHOOK_SECRET` | Secret matching the Razorpay webhook configuration |
+| `STRIPE_SECRET_KEY` | Stripe secret API key, server-side only |
+| `STRIPE_WEBHOOK_SECRET` | Stripe endpoint signing secret |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary product environment name |
+| `CLOUDINARY_API_KEY` | Cloudinary upload API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary signing secret, server-side only |
+
+Integration values can also be configured through **Frontend Admin → Payments & Storage**. Saved database credentials are encrypted and take precedence over environment fallbacks. Empty admin credential inputs preserve saved values. The settings API returns configured flags, not decrypted secrets.
+
+Do not change `MONGODB_DEV_PORT` for a previously initialized local replica set without reconfiguring it. For separate checkouts running simultaneously, use separate database URIs. The embedded development database is not a production database service.
+
+## Endpoint reference
+
+| Method / path | Access | Purpose |
+| --- | --- | --- |
+| `GET /api/health` | Public | Database/API readiness |
+| `GET /api/site` | Public | Brand, CMS, hero and available payment configuration |
+| `GET /api/products` | Public | Filtered, sorted, paginated catalog |
+| `GET /api/products/:slug` | Public | Active product details |
+| `POST /api/auth/register` | Public, rate limited | Create customer account; submitted roles are ignored |
+| `POST /api/auth/login` | Public, rate limited | Sign in and set HttpOnly session cookie |
+| `POST /api/auth/logout` | Public | Clear session cookie |
+| `GET /api/auth/me` | Signed in | Current account, without password hash |
+| `PUT /api/account` | Signed in | Profile and saved addresses |
+| `PUT /api/account/password` | Signed in | Validate current password and update it |
+| `PUT /api/account/bag` | Signed in | Persist bag and wishlist |
+| `GET /api/account/wishlist` | Signed in | Available saved products |
+| `GET /api/carriers?pincode=400053` | Public | Enabled services matching PIN-code rules |
+| `POST /api/checkout/quote` | Public | Canonical prices, rental duration, coupon, deposit and delivery quote |
+| `POST /api/orders` | Signed in | Reserve inventory and create COD/provider order |
+| `GET /api/orders` | Signed in | Own order history |
+| `GET /api/orders/:id` | Owner or admin | Order details; `refresh=true` checks pending Stripe payment |
+| `POST /api/orders/:id/verify` | Owner | Razorpay signature and captured-payment verification |
+| `POST /api/orders/:id/cancel` | Owner | Eligible unpaid cancellation and stock release |
+| `POST /api/newsletter` | Public | Persist newsletter subscriber |
+| `POST /api/contact` | Public | Save studio enquiry |
+| `/api/admin/*` | Administrator | Management APIs |
+
+Admin groups include `/dashboard`, `/products`, `/orders`, `/customers`, `/coupons`, `/carriers`, `/settings`, `/integrations`, `/media`, `/messages` and `/subscribers`. Products can be archived instead of deleting order history. Media uploads use multipart field `image`, with optional `name`, `alt` and `kind`.
+
+### Catalog query example
+
+```text
+GET /api/products?mode=rent&category=Bridal&color=Red&sort=price-asc&page=1&limit=24
+```
+
+Supported filters include `q`, `category`, `color`, `fabric`, `featured`, `mode`, `min`, `max` and `ids`. Comma-separated category/color/fabric filters are accepted. Rental price sorting/ranges use daily rental rates. Sort values include `popular`, `newest`, `price-asc` and `price-desc`.
+
+### Rental quote example
+
+Use real product/carrier IDs from the catalog and choose valid future dates:
+
+```json
+{
+  "items": [
+    {
+      "product": "<product-id>",
+      "size": "M",
+      "quantity": 1,
+      "mode": "rent",
+      "startDate": "<YYYY-MM-DD>",
+      "endDate": "<YYYY-MM-DD>"
+    }
+  ],
+  "coupon": "WELCOME10",
+  "carrierId": "<carrier-id>",
+  "pincode": "400053"
+}
+```
+
+To create an order, add a validated delivery `address`, `paymentMethod` (`cod`, `razorpay` or `stripe`), a UUID `requestId`, and the quote's `expectedTotal`. The backend recomputes the total and rejects a changed expected amount. Reuse the same request UUID when retrying an uncertain response; do not generate a new key merely because the network disconnected.
+
+## Commerce lifecycle
+
+### Sales
+
+Product size stock is decremented within the same MongoDB transaction that records the order. An eligible unpaid cancellation restores it exactly once. Order lines retain names, price, image, quantity and size snapshots so later product edits do not rewrite historical orders.
+
+### Rentals
+
+Products declare `sale`, `rent` or `both` availability. Rental policies contain daily price, refundable deposit and minimum/maximum duration. The requested interval is treated as start-inclusive and end-exclusive.
+
+Rental orders reserve stock capacity over overlapping dates rather than permanently subtracting the physical inventory. Transactions serialize competing reservations and prevent booking more units than are available. Active future rentals also protect reserved capacity from being sold. This sale protection is conservative across future bookings, which prioritizes avoiding overselling.
+
+Admin status progression is `Processing → Shipped → Delivered`, with `Delivered → Returned` for rentals. Unpaid processing orders can be cancelled. A returned rental releases its reservation and flags a deposit as `refund_pending`; it does not falsely claim that a payment-provider refund was sent.
+
+### Payments
+
+Payment amounts are integer INR values converted to paise for provider requests. Stripe confirmation requires a paid Checkout Session with matching currency and amount. Razorpay confirmation requires the stored provider order ID, valid HMAC signature and a captured provider payment. Signed webhooks can finish confirmation even when the customer closes the browser.
+
+Duplicate successful webhook delivery does not append duplicate payment events. Unpaid online reservations expire after approximately 30 minutes while the server is running. Late payments against cancelled reservations require studio/provider review. Verify your provider capture and webhook settings before live operation.
+
+## Seed contents
+
+The idempotent seed supplies eight catalog products, five size variants each, sale/rental policies, photo URLs, independent image-layer URLs, dynamic brand/hero/category settings, `WELCOME10`, three delivery services, and development account/order examples. Existing merchant edits are preserved during normal development startup.
+
+The included `assets/images/hq/` and `assets/images/layers/` directories let a standalone checkout display its seed media. Production can migrate these references to Cloudinary. No frontend build, personal uploads, database files or actual `.env` is committed.
+
+## Production frontend routing
+
+Use the [frontend deployment guide](https://github.com/sagar9098/lehengas_frontend#production-deployment) for a same-origin reverse proxy. Forward `/api/`, `/assets/images/` and any development/local `/uploads/` requests to Express. Serve the frontend's built JavaScript/CSS under its own `/assets/` directory.
+
+**Do not route all `/assets/` traffic to this backend when the frontend is hosted separately**: Vite's build files also use that prefix. Cloudinary image URLs are absolute and no longer need the local image path after migration.
+
+If both projects are installed together, the backend can alternatively serve a sibling `frontend/dist/` build with SPA fallback. The standalone backend has no dependency on that directory.
+
+## Operations and verification
+
+- Back up MongoDB and the stable credential-encryption key. Rotating that key requires re-entering encrypted integration values.
+- Keep `.local/`, `uploads/`, `.env`, logs and dependencies out of Git. Use persistent storage if local uploads are enabled during development.
+- Run `npm ci` from the committed lockfile and `npm test` before a release.
+- The standalone install and all 11 integration tests were verified. Provider HTTP calls in tests are mocked; they are not evidence of a live merchant charge or a live Cloudinary upload.
+- Use the frontend to verify your own gateway test keys, webhook delivery, courier rate setup, Cloudinary account and production HTTPS origin.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| MongoDB transaction errors | Use a replica set/Atlas URI, not a standalone production MongoDB |
+| Embedded database won't restart | Another instance may own port 55443, or its persisted replica-set port was changed |
+| Frontend writes return 403 | `CLIENT_URL` must match the exact frontend origin |
+| Secure-cookie login fails in production | Use HTTPS and the intended same-origin proxy setup |
+| Online provider is unavailable | Configure credentials, select the provider and verify account/test-mode readiness |
+| Webhook signature fails | Match the endpoint signing secret and preserve the raw request body |
+| Images fail after a separate deployment | Check `/assets/images/` routing or Cloudinary migration URLs |
+| Cloudinary upload fails | Check cloud name/key/secret and account limits on the server |
+| Missing production administrator | Set administrator credentials and run `npm run seed` explicitly |
+
+For customer/admin screens and frontend setup, see [lehengas_frontend](https://github.com/sagar9098/lehengas_frontend).

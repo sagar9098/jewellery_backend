@@ -30,5 +30,24 @@
   "description": "Noore MERN commerce backend with sales, rentals, payments, delivery services and Cloudinary",
   "engines": {
     "node": ">=22.12"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sagar9098/lehengas_backend.git"
+  },
+  "homepage": "https://github.com/sagar9098/lehengas_backend#readme",
+  "bugs": {
+    "url": "https://github.com/sagar9098/lehengas_backend/issues"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "mongodb",
+    "lehengas",
+    "ecommerce",
+    "rentals",
+    "razorpay",
+    "stripe",
+    "cloudinary"
+  ]
 }
