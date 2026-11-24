@@ -4,6 +4,12 @@ Standalone Node.js / Express / MongoDB backend for a lehenga storefront and admi
 
 **Companion frontend:** [sagar9098/lehengas_frontend](https://github.com/sagar9098/lehengas_frontend)
 
+## Separate frontend hosting
+
+Deploy the frontend with `VITE_API_URL=https://lehengas-backend.onrender.com`. On this backend, configure `CLIENT_URL` as the exact deployed frontend origin and `NODE_ENV=production`. Production cookies default to `SameSite=None; Secure; HttpOnly`; logout clears the same cookie attributes. Optional `SESSION_SAME_SITE` accepts `none`, `lax` or `strict`. The production Express app trusts one reverse-proxy hop for Render forwarding.
+
+Redeploy the backend after changing environment variables or pulling the session-support update. The frontend API URL is a build-time variable, so rebuild the frontend as well. Do not use wildcard CORS with credentialed sessions. Browsers that block third-party cookies can still block login between unrelated domains; use same-site custom domains or a same-origin proxy for those browsers.
+
 ## Architecture
 
 ```mermaid
@@ -129,6 +135,7 @@ Copy `.env.example` to `.env` for local configuration. Host environment variable
 | `PORT` | API port, default `4000` |
 | `HOST` | Optional bind address; default loopback in development, `0.0.0.0` in production |
 | `CLIENT_URL` | Exact allowed frontend origin, default `http://127.0.0.1:5174` |
+| `SESSION_SAME_SITE` | Optional `none`, `lax`, or `strict`; defaults to `none` in production and `lax` in development |
 | `MONGODB_URI` | MongoDB replica-set/Atlas URI; required in production |
 | `MONGODB_DEV_PORT` | Port for a new embedded development database, default `55443` |
 | `JWT_SECRET` | At least 32 characters in production; development can generate a persisted local secret |
@@ -248,7 +255,7 @@ If both projects are installed together, the backend can alternatively serve a s
 - Back up MongoDB and the stable credential-encryption key. Rotating that key requires re-entering encrypted integration values.
 - Keep `.local/`, `uploads/`, `.env`, logs and dependencies out of Git. Use persistent storage if local uploads are enabled during development.
 - Run `npm ci` from the committed lockfile and `npm test` before a release.
-- The standalone install and all 11 integration tests were verified. Provider HTTP calls in tests are mocked; they are not evidence of a live merchant charge or a live Cloudinary upload.
+- The standalone install and all 12 integration tests were verified. Provider HTTP calls in tests are mocked; they are not evidence of a live merchant charge or a live Cloudinary upload.
 - Use the frontend to verify your own gateway test keys, webhook delivery, courier rate setup, Cloudinary account and production HTTPS origin.
 
 ## Troubleshooting

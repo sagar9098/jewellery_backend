@@ -7,8 +7,16 @@ import {seedDatabase} from '../../src/shared/seeds/catalog.seed.js';
 import {app} from '../../src/app.js';
 import {Product,User,Order,Setting} from '../../src/models.js';
 import {rentalPeriod} from '../../src/modules/orders/orders.service.js';
+import {getSessionCookieOptions} from '../../src/config/session.js';
 const customer=request.agent(app),admin=request.agent(app);let products,carrier,customerId;
 const address={name:'Sagar Patel',phone:'9876543210',line1:'123, Green Park, Andheri',line2:'',city:'Mumbai',state:'Maharashtra',pincode:'400053'};
+test('production cross-site cookies are secure; local development remains same-site',()=>{
+ assert.deepEqual(getSessionCookieOptions({productionMode:true}),{httpOnly:true,secure:true,sameSite:'none',path:'/'});
+ assert.deepEqual(getSessionCookieOptions({productionMode:false}),{httpOnly:true,secure:false,sameSite:'lax',path:'/'});
+ assert.equal(getSessionCookieOptions({productionMode:true,sameSite:'lax'}).secure,true);
+ assert.equal(getSessionCookieOptions({productionMode:false,sameSite:'none'}).secure,true);
+ assert.throws(()=>getSessionCookieOptions({sameSite:'invalid'}));
+});
 before(async()=>{await connectDatabase({test:true});await seedDatabase();await Promise.all([User.init(),Product.init(),Order.init()]);let r=await customer.post('/api/auth/login').send({email:'sagar@example.com',password:'Sagar@1234'});assert.equal(r.status,200);customerId=r.body.id;r=await admin.post('/api/auth/login').send({email:'admin@noore.local',password:'NooreStudio!2026'});assert.equal(r.status,200);products=(await request(app).get('/api/products')).body.products;carrier=(await request(app).get('/api/carriers')).body[0]},{timeout:120000});
 after(async()=>{await closeDatabase()});
 test('protects admin data and never returns password hashes or integration secrets',async()=>{assert.equal((await request(app).get('/api/admin/products')).status,401);assert.equal((await customer.get('/api/admin/products')).status,403);const me=await customer.get('/api/auth/me');assert.equal(me.status,200);assert.equal(me.body.passwordHash,undefined);assert.equal((await request(app).get('/api/health')).body.ok,true);const site=(await request(app).get('/api/site')).body;assert.ok(site.logoSvg.startsWith('<svg'));assert.ok(site.theme.accent)});

@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { User } from '../models.js';
 import { config, production } from '../config/env.js';
+import { sessionCookieOptions } from '../config/session.js';
 export function fail(status, message) {
   const error = new Error(message);
   error.status = status;
@@ -26,9 +27,7 @@ export function sessionCookie(res, user) {
     expiresIn: '7d',
     algorithm: 'HS256'
   }), {
-    httpOnly: true,
-    secure: production,
-    sameSite: 'lax',
+    ...sessionCookieOptions,
     maxAge: 7 * 86400000,
     path: '/'
   });

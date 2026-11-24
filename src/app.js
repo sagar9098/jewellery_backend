@@ -11,6 +11,7 @@ import errorHandler from './middlewares/error.middleware.js';
 import { apiLimit } from './middlewares/rate-limit.middleware.js';
 import { corsOptions } from './config/cors.js';
 export const app = express();
+if (production) app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(helmet({
   contentSecurityPolicy: false
