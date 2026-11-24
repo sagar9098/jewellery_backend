@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "createdAt": "2026-11-24",
+  "limitations": [
+    "AI-assisted extraction may slightly reconstruct embroidery, face or edge detail; original high-resolution photos remain untouched.",
+    "Model pose assets include the complete person and outfit together; changing a pose means selecting another prepared pose asset.",
+    "pink-garment is an approximate editorial overlay aligned to pink-product, not a physically accurate automatic redressing or body-warp system.",
+    "The empty palace background reconstructs areas originally hidden by the model. Semi-transparent fabric edges are approximate."
+  ],
+  "assets": [
+    {
+      "id": "palace-background",
+      "kind": "background",
+      "file": "palace-background.png",
+      "url": "/assets/images/layers/palace-background.png",
+      "source": "assets/images/hq/home-hero-photo.png",
+      "transparent": false,
+      "prompt": "Use case: precise-object-edit. Edit target: supplied bridal fashion hero photograph. Remove the woman completely, including all skin, hair, jewelry, lehenga, dupatta and shadows belonging to her. Reconstruct the empty peach palace behind her with continuous columns, carved architecture and softly lit beige floor, retaining the exact warm peach-pink palette, depth of field and pink flowering branches at the right. Preserve the same wide landscape aspect ratio and composition. Clean high-resolution photographic environment plate only. No people, no clothing, no mannequin, no text, no UI, no watermark. This is a separate background layer to composite a model over.",
+      "attribution": {
+        "generator": "OpenAI image_gen built-in tool",
+        "source": "Existing high-resolution project reference photo, derived from user-supplied design references",
+        "note": "AI-assisted recreation and extraction. No third-party stock source used."
+      },
+      "width": 1827,
+      "height": 861,
+      "alphaVerified": true
+    },
+    {
+      "id": "hero-model",
+      "kind": "model-pose",
+      "file": "hero-model.png",
+      "url": "/assets/images/layers/hero-model.png",
+      "source": "assets/images/hq/home-hero-photo.png",
+      "transparent": true,
+      "prompt": "Use case: background-extraction. Edit target: supplied bridal fashion hero photograph. Extract only the adult Indian bride, including her head, hair bun, flowers worn in her hair, jewelry, arms, hands, entire visible pink floral embroidered lehenga and flowing sheer pink dupatta. Remove every palace column, flower arrangement, ground and all background, leaving genuine transparent alpha everywhere outside the model. Preserve exactly the same model identity, downward gaze, pose, clothing cut, embroidery, pink color, jewelry, lighting and original landscape canvas/crop; do not invent or extend body parts outside the original crop. Keep fine natural hair edges and translucent dupatta edges. No opaque backdrop or checkerboard illustration, no text, no watermark.",
+      "attribution": {
+        "generator": "OpenAI image_gen built-in tool",
+        "source": "Existing high-resolution project reference photo, derived from user-supplied design references",
+        "note": "AI-assisted recreation and extraction. No third-party stock source used."
+      },
+      "width": 1827,
+      "height": 861,
+      "alphaVerified": true
+    },
+    {
+      "id": "pink-model",
+      "kind": "model-pose",
+      "file": "pink-model.png",
+      "url": "/assets/images/layers/pink-model.png",
+      "source": "assets/images/hq/pink-product.png",
+      "transparent": true,
+      "prompt": "Use case: background-extraction. Edit target: supplied pink bridal lehenga product photograph. Isolate the SAME single adult Indian model and the entire visible lehenga outfit as a clean photographic cutout on a genuinely transparent alpha background. Preserve her face identity, hair, jewelry, hands, pose, pink fabric color, embroidery details, full flared skirt, hem and sheer dupatta exactly as in the source. Keep the same canvas aspect ratio, model position and scale, without cutting off head or skirt. Remove all palace architecture, floral arrangements, floor, furniture and background. Recover fine hair and sheer-fabric edges without a white halo. No new background, no drop shadow, no text, no labels, no watermark. This is a foreground layer for an editable fashion artboard.",
+      "attribution": {
+        "generator": "OpenAI image_gen built-in tool",
+        "source": "Existing high-resolution project reference photo, derived from user-supplied design references",
+        "note": "AI-assisted recreation and extraction. No third-party stock source used."
+      },
+      "width": 1254,
+      "height": 1254,
+      "alphaVerified": true
+    },
+    {
+      "id": "red-model",
+      "kind": "model-pose",
+      "file": "red-model.png",
+      "url": "/assets/images/layers/red-model.png",
+      "source": "assets/images/hq/red-product.png",
+      "transparent": true,
+      "prompt": "Use case: background-extraction. Edit target: supplied red bridal lehenga product photograph. Isolate the SAME single adult Indian model and the entire visible lehenga outfit as a clean photographic cutout on a genuinely transparent alpha background. Preserve her face identity, hair, jewelry, hands, pose, red fabric color, embroidery details, full flared skirt, hem and sheer dupatta exactly as in the source. Keep the same canvas aspect ratio, model position and scale, without cutting off head or skirt. Remove all palace architecture, floral arrangements, floor, furniture and background. Recover fine hair and sheer-fabric edges without a white halo. No new background, no drop shadow, no text, no labels, no watermark. This is a foreground layer for an editable fashion artboard.",
+      "attribution": {
+        "generator": "OpenAI image_gen built-in tool",
+        "source": "Existing high-resolution project reference photo, derived from user-supplied design references",
+        "note": "AI-assisted recreation and extraction. No third-party stock source used."
+      },
+      "width": 1254,
+      "height": 1254,
+      "alphaVerified": true
+    },
+    {
+      "id": "ivory-model",
+      "kind": "model-pose",
+      "file": "ivory-model.png",
+      "url": "/assets/images/layers/ivory-model.png",
+      "source": "assets/images/hq/ivory-product.png",
+      "transparent": true,
+      "prompt": "Use case: background-extraction. Edit target: supplied ivory bridal lehenga product photograph. Isolate the SAME single adult Indian model and the entire visible lehenga outfit as a clean photographic cutout on a genuinely transparent alpha background. Preserve her face identity, hair, jewelry, hands, pose, ivory fabric color, embroidery details, full flared skirt, hem and sheer dupatta exactly as in the source. Keep the same canvas aspect ratio, model position and scale, without cutting off head or skirt. Remove all palace architecture, floral arrangements, floor, furniture and background. Recover fine hair and sheer-fabric edges without a white halo. No new background, no drop shadow, no text, no labels, no watermark. This is a foreground layer for an editable fashion artboard.",
+      "attribution": {
+        "generator": "OpenAI image_gen built-in tool",
+        "source": "Existing high-resolution project reference photo, derived from user-supplied design references",
+        "note": "AI-assisted recreation and extraction. No third-party stock source used."
+      },
+      "width": 1254,
+      "height": 1254,
+      "alphaVerified": true
+    },
+    {
+      "id": "lavender-model",
+      "kind": "model-pose",
+      "file": "lavender-model.png",
+      "url": "/assets/images/layers/lavender-model.png",
+      "source": "assets/images/hq/lavender-product.png",
+      "transparent": true,
+      "prompt": "Use case: background-extraction. Edit target: supplied lavender bridal lehenga product photograph. Isolate the SAME single adult Indian model and the entire visible lehenga outfit as a clean photographic cutout on a genuinely transparent alpha background. Preserve her face identity, hair, jewelry, hands, pose, lavender fabric color, embroidery details, full flared skirt, hem and sheer dupatta exactly as in the source. Keep the same canvas aspect ratio, model position and scale, without cutting off head or skirt. Remove all palace architecture, floral arrangements, floor, furniture and background. Recover fine hair and sheer-fabric edges without a white halo. No new background, no drop shadow, no text, no labels, no watermark. This is a foreground layer for an editable fashion artboard.",
+      "attribution": {
+        "generator": "OpenAI image_gen built-in tool",
+        "source": "Existing high-resolution project reference photo, derived from user-supplied design references",
+        "note": "AI-assisted recreation and extraction. No third-party stock source used."
+      },
+      "width": 1254,
+      "height": 1254,
+      "alphaVerified": true
+    },
+    {
+      "id": "maroon-model",
+      "kind": "model-pose",
+      "file": "maroon-model.png",
+      "url": "/assets/images/layers/maroon-model.png",
+      "source": "assets/images/hq/maroon-product.png",
+      "transparent": true,
+      "prompt": "Use case: background-extraction. Edit target: supplied maroon bridal lehenga product photograph. Isolate the SAME single adult Indian model and the entire visible lehenga outfit as a clean photographic cutout on a genuinely transparent alpha background. Preserve her face identity, hair, jewelry, hands, pose, maroon fabric color, embroidery details, full flared skirt, hem and sheer dupatta exactly as in the source. Keep the same canvas aspect ratio, model position and scale, without cutting off head or skirt. Remove all palace architecture, floral arrangements, floor, furniture and background. Recover fine hair and sheer-fabric edges without a white halo. No new background, no drop shadow, no text, no labels, no watermark. This is a foreground layer for an editable fashion artboard.",
+      "attribution": {
+        "generator": "OpenAI image_gen built-in tool",
+        "source": "Existing high-resolution project reference photo, derived from user-supplied design references",
+        "note": "AI-assisted recreation and extraction. No third-party stock source used."
+      },
+      "width": 1536,
+      "height": 1024,
+      "alphaVerified": true
+    },
+    {
+      "id": "pink-garment",
+      "kind": "garment-overlay",
+      "file": "pink-garment.png",
+      "url": "/assets/images/layers/pink-garment.png",
+      "source": "assets/images/hq/pink-product.png",
+      "transparent": true,
+      "prompt": "Use case: background-extraction. Edit target: supplied adult model in pink floral embroidered lehenga. Create a separate garment-only photographic overlay of her matching pink lehenga outfit: embroidered fitted blouse, long flared lehenga skirt, and pink sheer dupatta, all in the same positions, pose shape, scale and canvas framing as the reference. Remove all human skin, face, hair, eyes, hands, neck, waist skin, jewelry and all palace background, leaving those areas genuinely transparent. Preserve only actual fabric, stitching and detailed pink floral embroidery with natural edges. The garment should retain its worn three-dimensional form like an invisible mannequin product shot, but NO mannequin body visible. Do not fill the neck, arm or waist openings. Transparent alpha background, no shadow or checkerboard illustration, no text, no watermark. Reconstruct fabric hidden by hands only where necessary. This is an approximate editorial garment overlay, not a new outfit design.",
+      "attribution": {
+        "generator": "OpenAI image_gen built-in tool",
+        "source": "Existing high-resolution project reference photo, derived from user-supplied design references",
+        "note": "AI-assisted recreation and extraction. No third-party stock source used."
+      },
+      "width": 1254,
+      "height": 1254,
+      "alphaVerified": true
+    }
+  ]
+}

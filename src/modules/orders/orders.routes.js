@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import * as controller from './orders.controller.js';
+import { auth, admin, safeId, loginLimit, upload } from '../../shared/helpers/controller-context.js';
+const router = Router();
+router.post("/api/checkout/quote", controller.postCheckoutQuote);
+router.post("/api/orders", auth, controller.postOrders);
+router.get("/api/orders", auth, controller.getOrders);
+router.get("/api/orders/:id", auth, safeId, controller.getOrdersById);
+router.post("/api/orders/:id/verify", auth, safeId, controller.postOrdersByIdVerify);
+router.post("/api/orders/:id/cancel", auth, safeId, controller.postOrdersByIdCancel);
+export default router;

@@ -1,0 +1,82 @@
+[
+    {
+        "file":  "hero-model.png",
+        "width":  1827,
+        "height":  861,
+        "pixelFormat":  "Format32bppArgb",
+        "minAlpha":  0,
+        "maxAlpha":  254,
+        "transparentSamples":  1829,
+        "visibleSamples":  943
+    },
+    {
+        "file":  "ivory-model.png",
+        "width":  1254,
+        "height":  1254,
+        "pixelFormat":  "Format32bppArgb",
+        "minAlpha":  0,
+        "maxAlpha":  255,
+        "transparentSamples":  1460,
+        "visibleSamples":  1349
+    },
+    {
+        "file":  "lavender-model.png",
+        "width":  1254,
+        "height":  1254,
+        "pixelFormat":  "Format32bppArgb",
+        "minAlpha":  0,
+        "maxAlpha":  254,
+        "transparentSamples":  1416,
+        "visibleSamples":  1393
+    },
+    {
+        "file":  "maroon-model.png",
+        "width":  1536,
+        "height":  1024,
+        "pixelFormat":  "Format32bppArgb",
+        "minAlpha":  0,
+        "maxAlpha":  254,
+        "transparentSamples":  1837,
+        "visibleSamples":  915
+    },
+    {
+        "file":  "palace-background.png",
+        "width":  1827,
+        "height":  861,
+        "pixelFormat":  "Format24bppRgb",
+        "minAlpha":  255,
+        "maxAlpha":  255,
+        "transparentSamples":  0,
+        "visibleSamples":  2772
+    },
+    {
+        "file":  "pink-garment.png",
+        "width":  1254,
+        "height":  1254,
+        "pixelFormat":  "Format32bppArgb",
+        "minAlpha":  0,
+        "maxAlpha":  254,
+        "transparentSamples":  1431,
+        "visibleSamples":  1378
+    },
+    {
+        "file":  "pink-model.png",
+        "width":  1254,
+        "height":  1254,
+        "pixelFormat":  "Format32bppArgb",
+        "minAlpha":  0,
+        "maxAlpha":  255,
+        "transparentSamples":  1362,
+        "visibleSamples":  1447
+    },
+    {
+        "file":  "red-model.png",
+        "width":  1254,
+        "height":  1254,
+        "pixelFormat":  "Format32bppArgb",
+        "minAlpha":  0,
+        "maxAlpha":  254,
+        "transparentSamples":  1366,
+        "visibleSamples":  1443
+    }
+]

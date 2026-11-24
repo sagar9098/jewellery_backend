@@ -1,0 +1,34 @@
+{
+  "name": "lehengas-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --watch-path=src src/server.js",
+    "start": "node src/server.js",
+    "seed": "node src/shared/seeds/seed.js",
+    "test": "node --test --test-concurrency=1 tests/integration/*.test.js",
+    "media:migrate": "node src/modules/media/media.migrate.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongoose": "^9.0.0",
+    "bcryptjs": "^3.0.2",
+    "jsonwebtoken": "^9.0.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "helmet": "^8.1.0",
+    "express-rate-limit": "^8.2.0",
+    "multer": "^2.0.2",
+    "dotenv": "^17.2.3",
+    "zod": "^4.1.12",
+    "mongodb-memory-server": "^10.3.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4"
+  },
+  "version": "1.0.0",
+  "description": "Noore MERN commerce backend with sales, rentals, payments, delivery services and Cloudinary",
+  "engines": {
+    "node": ">=22.12"
+  }
+}
