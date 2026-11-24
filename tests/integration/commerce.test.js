@@ -65,3 +65,12 @@ test('production seed uploads all image assets, migrates references and reuses c
   assert.equal(calls,21);
  }finally{globalThis.fetch=originalFetch}
 });
+
+test('public seed images can be embedded by a separately hosted storefront',async()=>{
+ const image=await request(app).get('/assets/images/hq/pink-product.png').set('Origin','https://lehengas.vercel.app');
+ assert.equal(image.status,200);
+ assert.match(image.headers['content-type'],/^image\/png/);
+ assert.equal(image.headers['cross-origin-resource-policy'],'cross-origin');
+ const apiResponse=await request(app).get('/api/health');
+ assert.equal(apiResponse.headers['cross-origin-resource-policy'],'same-origin');
+});

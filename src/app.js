@@ -37,9 +37,11 @@ app.use('/api', (req, res) => res.status(404).json({
   error: 'API route not found.'
 }));
 app.use('/assets', express.static(path.join(ROOT, 'assets'), {
+  setHeaders: res => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
   maxAge: production ? '7d' : 0
 }));
 app.use('/uploads', express.static(path.join(ROOT, 'uploads'), {
+  setHeaders: res => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'),
   maxAge: production ? '7d' : 0
 }));
 if (fs.existsSync(path.join(ROOT, 'frontend/dist/index.html'))) {
