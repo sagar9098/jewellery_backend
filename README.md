@@ -6,7 +6,7 @@ Standalone Node.js / Express / MongoDB backend for a lehenga storefront and admi
 
 ## Separate frontend hosting
 
-Deploy the frontend with `VITE_API_URL=https://lehengas-backend.onrender.com`. On this backend, configure `CLIENT_URL` as the exact deployed frontend origin and `NODE_ENV=production`. Production cookies default to `SameSite=None; Secure; HttpOnly`; logout clears the same cookie attributes. Optional `SESSION_SAME_SITE` accepts `none`, `lax` or `strict`. The production Express app trusts one reverse-proxy hop for Render forwarding.
+Deploy the frontend with `API_URL=https://lehengas-backend.onrender.com`. On this backend, configure `CLIENT_URL` as the exact deployed frontend origin and `NODE_ENV=production`. Production cookies default to `SameSite=None; Secure; HttpOnly`; logout clears the same cookie attributes. Optional `SESSION_SAME_SITE` accepts `none`, `lax` or `strict`. The production Express app trusts one reverse-proxy hop for Render forwarding.
 
 Redeploy the backend after changing environment variables or pulling the session-support update. The frontend API URL is a build-time variable, so rebuild the frontend as well. Do not use wildcard CORS with credentialed sessions. Browsers that block third-party cookies can still block login between unrelated domains; use same-site custom domains or a same-origin proxy for those browsers.
 
