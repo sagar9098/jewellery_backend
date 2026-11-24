@@ -3,13 +3,16 @@ import { Product, User, Order, Coupon, Setting, Media, Carrier } from '../../mod
 import { config, ROOT, production } from '../../config/env.js';
 import fs from 'node:fs';
 import path from 'node:path';
-const image = name => '/assets/images/hq/' + name + '.png';
-const layer = name => '/assets/images/layers/' + name + '.png';
+import { prepareSeedMedia, migrateSeedMedia } from './media.seed.js';
 export const seedCatalog = [['floral-pink-lehenga', 'Floral Pink Lehenga', 12999, 16999, 'Party Wear', 'Pink', '#ed99b5', 'Net', 'pink-product', 'New', 'pink'], ['royal-red-bridal-lehenga', 'Royal Red Bridal Lehenga', 24999, 29999, 'Bridal', 'Red', '#a51629', 'Silk', 'red-product', 'Best Seller', 'red'], ['designer-ivory-lehenga', 'Designer Ivory Lehenga', 18999, 22999, 'Designer', 'Ivory', '#e4cfab', 'Silk', 'ivory-product', 'Trending', 'ivory'], ['lavender-party-wear', 'Lavender Party Wear', 14999, 18999, 'Party Wear', 'Lavender', '#bda9d8', 'Net', 'lavender-product', '', 'lavender'], ['maroon-wedding-lehenga', 'Maroon Wedding Lehenga', 20999, 25999, 'Reception', 'Maroon', '#6f162c', 'Velvet', 'maroon-product', '', 'maroon'], ['peach-designer-lehenga', 'Peach Designer Lehenga', 15999, 19999, 'Designer', 'Pink', '#ecb3b0', 'Georgette', 'pink-product', '', 'pink'], ['heritage-red-silk-lehenga', 'Heritage Red Silk Lehenga', 28999, 34999, 'Bridal', 'Red', '#a51629', 'Silk', 'red-product', '', 'red'], ['ivory-garden-lehenga', 'Ivory Garden Lehenga', 21999, 26999, 'Reception', 'Ivory', '#e4cfab', 'Georgette', 'ivory-product', '', 'ivory']];
 export async function seedDatabase({
-  force = false
+  force = false, cloudinary = production
 } = {}) {
   if (!config.adminPassword) throw new Error('Set ADMIN_PASSWORD before seeding a production database.');
+  const mediaUrls = cloudinary ? await prepareSeedMedia() : {};
+  if (cloudinary) await migrateSeedMedia(mediaUrls);
+  const image = name => mediaUrls['/assets/images/hq/' + name + '.png'] || '/assets/images/hq/' + name + '.png';
+  const layer = name => mediaUrls['/assets/images/layers/' + name + '.png'] || '/assets/images/layers/' + name + '.png';
   let admin = await User.findOne({
     email: config.adminEmail
   });

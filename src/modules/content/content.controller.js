@@ -9,6 +9,7 @@ export const getSite = async (req, res) => {
   });
   res.json({
     ...setting?.value,
+    mediaUrls: Object.fromEntries(Object.entries((await Setting.findOne({ key: 'seed-cloudinary-media' }).lean())?.value?.files || {}).map(([source, asset]) => [source, asset.url])),
     payments: await publicPayments()
   });
 };

@@ -240,7 +240,7 @@ Duplicate successful webhook delivery does not append duplicate payment events. 
 
 The idempotent seed supplies eight catalog products, five size variants each, sale/rental policies, photo URLs, independent image-layer URLs, dynamic brand/hero/category settings, `WELCOME10`, three delivery services, and development account/order examples. Existing merchant edits are preserved during normal development startup.
 
-The included `assets/images/hq/` and `assets/images/layers/` directories let a standalone checkout display its seed media. Production can migrate these references to Cloudinary. No frontend build, personal uploads, database files or actual `.env` is committed.
+The included `assets/images/hq/` and `assets/images/layers/` directories let a standalone checkout display its seed media. Production seeding uploads these assets to Cloudinary automatically. No frontend build, personal uploads, database files or actual `.env` is committed.
 
 ## Production frontend routing
 
@@ -255,7 +255,7 @@ If both projects are installed together, the backend can alternatively serve a s
 - Back up MongoDB and the stable credential-encryption key. Rotating that key requires re-entering encrypted integration values.
 - Keep `.local/`, `uploads/`, `.env`, logs and dependencies out of Git. Use persistent storage if local uploads are enabled during development.
 - Run `npm ci` from the committed lockfile and `npm test` before a release.
-- The standalone install and all 12 integration tests were verified. Provider HTTP calls in tests are mocked; they are not evidence of a live merchant charge or a live Cloudinary upload.
+- The standalone install and all 13 integration tests were verified. Provider HTTP calls in tests are mocked; they are not evidence of a live merchant charge or a live Cloudinary upload.
 - Use the frontend to verify your own gateway test keys, webhook delivery, courier rate setup, Cloudinary account and production HTTPS origin.
 
 ## Troubleshooting
@@ -273,3 +273,21 @@ If both projects are installed together, the backend can alternatively serve a s
 | Missing production administrator | Set administrator credentials and run `npm run seed` explicitly |
 
 For customer/admin screens and frontend setup, see [lehengas_frontend](https://github.com/sagar9098/lehengas_frontend).
+
+### Production seed images on Cloudinary
+
+Set `NODE_ENV=production`, `MONGODB_URI`, a long `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and all three Cloudinary variables on the backend host:
+
+```dotenv
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+```
+
+Then run `npm run seed` in the backend directory using those production environment variables (for example, in a Render shell or a pre-deploy command). Production startup does not seed automatically. Keep credentials server-side; never put Cloudinary secrets in frontend environment variables.
+
+The production seed uploads all 21 included PNGs: catalog photos, banners, campaigns, transparent models, garment cutout and palace background. Original PNG data and transparency are retained. Products, studio layers, media library, site content and existing order image snapshots receive HTTPS Cloudinary URLs. `/api/site` supplies the public asset URL mapping for frontend campaign images too. Normal seeding preserves merchant prices, stock and custom content; do not use `--reset-catalog` unless intentionally resetting products.
+
+Uploads use content-based public IDs and a database checkpoint after each successful upload. Reruns reuse unchanged assets and resume after upload failures. Missing credentials or failed uploads fail the seed instead of creating local production image paths. Keep the included asset directories in the backend deployment for seeding. Development seeds continue using local assets.
+
+Automated integration tests mock Cloudinary; actual production upload requires your account credentials and running the seed against your production database.

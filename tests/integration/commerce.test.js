@@ -30,3 +30,38 @@ test('Stripe webhooks require valid signatures and exact order amounts, and repl
 test('missing payment credentials never produce a fake successful online checkout',async()=>{const p=products[0];const r=await customer.post('/api/orders').send({items:[{product:p._id,size:'M',quantity:1}],address,carrierId:carrier._id,paymentMethod:'razorpay',requestId:crypto.randomUUID()});assert.equal(r.status,400)});
 test('Razorpay order creation and captured-payment verification use canonical amounts and signatures',async()=>{const originalFetch=globalThis.fetch;const site=(await admin.get('/api/admin/settings')).body.site;await admin.put('/api/admin/integrations').send({razorpayKeyId:'rzp_test_key',razorpayKeySecret:'test_razorpay_secret'});await admin.put('/api/admin/settings').send({...site,paymentProvider:'razorpay'});const p=products[0];let calls=0;globalThis.fetch=async(url,options)=>{calls++;if(url.endsWith('/v1/orders')){const body=JSON.parse(options.body);assert.equal(body.amount,p.price*100);assert.equal(body.currency,'INR');return new Response(JSON.stringify({id:'order_test_123'}),{status:200})}assert.ok(url.endsWith('/v1/payments/pay_test_123'));return new Response(JSON.stringify({id:'pay_test_123',order_id:'order_test_123',amount:p.price*100,currency:'INR',status:'captured'}),{status:200})};try{const payload={items:[{product:p._id,size:'M',quantity:1}],address,carrierId:carrier._id,paymentMethod:'razorpay',requestId:crypto.randomUUID(),expectedTotal:p.price};let r=await customer.post('/api/orders').send(payload);assert.equal(r.status,201,JSON.stringify(r.body));const order=r.body.order;assert.equal(r.body.payment.key,'rzp_test_key');assert.ok(!JSON.stringify(r.body).includes('test_razorpay_secret'));const signature=crypto.createHmac('sha256','test_razorpay_secret').update('order_test_123|pay_test_123').digest('hex');r=await customer.post('/api/orders/'+order._id+'/verify').send({razorpay_order_id:'order_test_123',razorpay_payment_id:'pay_test_123',razorpay_signature:'0'.repeat(64)});assert.equal(r.status,400);r=await customer.post('/api/orders/'+order._id+'/verify').send({razorpay_order_id:'order_test_123',razorpay_payment_id:'pay_test_123',razorpay_signature:signature});assert.equal(r.status,200);assert.equal(r.body.paymentStatus,'paid');assert.equal(calls,2)}finally{globalThis.fetch=originalFetch;await admin.put('/api/admin/settings').send(site)}});
 test('Cloudinary uploads are signed server-side and persist only the returned HTTPS asset URL',async()=>{const originalFetch=globalThis.fetch;await admin.put('/api/admin/integrations').send({cloudinaryCloudName:'test-cloud',cloudinaryApiKey:'test-key',cloudinaryApiSecret:'test-cloud-secret'});globalThis.fetch=async(url,options)=>{assert.equal(url,'https://api.cloudinary.com/v1_1/test-cloud/image/upload');const form=options.body;const signed=['folder','public_id','timestamp'].map(k=>k+'='+form.get(k)).join('&');assert.equal(form.get('signature'),crypto.createHash('sha1').update(signed+'test-cloud-secret').digest('hex'));assert.equal(form.get('api_key'),'test-key');assert.ok(form.get('file') instanceof Blob);return new Response(JSON.stringify({secure_url:'https://res.cloudinary.com/test-cloud/image/upload/noore/test.png'}),{status:200})};try{const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1kAAAAASUVORK5CYII=','base64');const r=await admin.post('/api/admin/media').field('kind','model').field('name','Test Cutout').attach('image',png,{filename:'cutout.png',contentType:'image/png'});assert.equal(r.status,201,JSON.stringify(r.body));assert.equal(r.body.src,'https://res.cloudinary.com/test-cloud/image/upload/noore/test.png');assert.equal(r.body.kind,'model')}finally{globalThis.fetch=originalFetch}});
+
+test('production seed uploads all image assets, migrates references and reuses completed uploads',async()=>{
+ const originalFetch=globalThis.fetch;
+ const product=await Product.findOne({slug:'floral-pink-lehenga'});
+ await Product.updateOne({_id:product._id},{$set:{price:13777,'variants.0.stock':17}});
+ let calls=0;
+ globalThis.fetch=async(url,options)=>{
+  calls++;
+  assert.equal(url,'https://api.cloudinary.com/v1_1/test-cloud/image/upload');
+  const form=options.body;
+  assert.equal(form.get('overwrite'),'false');
+  const signed=['folder','overwrite','public_id','timestamp'].map(k=>k+'='+form.get(k)).join('&');
+  assert.equal(form.get('signature'),crypto.createHash('sha1').update(signed+'test-cloud-secret').digest('hex'));
+  return new Response(JSON.stringify({secure_url:'https://res.cloudinary.com/test-cloud/image/upload/noore/'+form.get('public_id')+'.png'}),{status:200});
+ };
+ try{
+  await seedDatabase({cloudinary:true});
+  assert.equal(calls,21);
+  const updated=await Product.findById(product._id);
+  assert.equal(updated.price,13777);assert.equal(updated.variants[0].stock,17);
+  for(const p of await Product.find({slug:{$in:['floral-pink-lehenga','royal-red-bridal-lehenga','designer-ivory-lehenga','lavender-party-wear','maroon-wedding-lehenga','peach-designer-lehenga','heritage-red-silk-lehenga','ivory-garden-lehenga']}})){
+   assert.ok(p.images.every(src=>src.startsWith('https://res.cloudinary.com/')));
+   assert.ok(p.studio.background.startsWith('https://res.cloudinary.com/'));
+   assert.ok(p.studio.model.startsWith('https://res.cloudinary.com/'));
+  }
+  const site=(await request(app).get('/api/site')).body;
+  assert.equal(Object.keys(site.mediaUrls).length,21);
+  assert.ok(site.hero.image.startsWith('https://res.cloudinary.com/'));
+  assert.ok(!JSON.stringify(site).includes('test-cloud-secret'));
+  const order=await Order.findOne({'items.0.image':{$exists:true}});
+  assert.ok(order.items.every(item=>item.image.startsWith('https://res.cloudinary.com/')));
+  await seedDatabase({cloudinary:true});
+  assert.equal(calls,21);
+ }finally{globalThis.fetch=originalFetch}
+});
