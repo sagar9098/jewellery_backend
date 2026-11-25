@@ -1,0 +1,199 @@
+{
+  "home": {
+    "bestsellersTitle": "Our Bestsellers",
+    "bestsellersSubtitle": "Loved by thousands of women",
+    "rental": {
+      "enabled": true,
+      "eyebrow": "A celebration, a beautiful memory",
+      "title": "Wear the moment. Rent the lehenga.",
+      "subtitle": "Extraordinary craftsmanship, for the days that matter. Choose your dates. Find your perfect fit.",
+      "cta": "Explore Rentals",
+      "link": "/rent",
+      "image": "/assets/images/hq/lavender-product.png"
+    },
+    "audiences": [
+      {
+        "label": "Women",
+        "to": "/collections?audience=Women"
+      },
+      {
+        "label": "Men",
+        "to": "/collections?audience=Men"
+      },
+      {
+        "label": "Kids",
+        "to": "/collections?audience=Kids"
+      }
+    ],
+    "sections": [
+      {
+        "title": "New Arrivals",
+        "subtitle": "New pieces for your next celebration",
+        "source": "newest",
+        "limit": 4,
+        "enabled": true
+      },
+      {
+        "title": "Trending Now",
+        "subtitle": "Styles catching every eye",
+        "source": "trending",
+        "limit": 4,
+        "enabled": true
+      }
+    ]
+  },
+  "newsletter": {
+    "enabled": true,
+    "title": "Join Our Fashion Family",
+    "subtitle": "Get exclusive offers, new arrivals & more.",
+    "button": "Subscribe"
+  },
+  "benefits": [
+    {
+      "icon": "truck",
+      "title": "Delivery",
+      "subtitle": "Choose an available courier at checkout"
+    },
+    {
+      "icon": "shield",
+      "title": "Secure Payments",
+      "subtitle": "Protected provider checkout"
+    },
+    {
+      "icon": "returns",
+      "title": "Easy Returns",
+      "subtitle": "Subject to our return policy"
+    },
+    {
+      "icon": "support",
+      "title": "Studio Support",
+      "subtitle": "We’re here to help"
+    }
+  ],
+  "footer": {
+    "signature": "Tradition in Every Thread",
+    "groups": [
+      {
+        "title": "Quick Links",
+        "links": [
+          {
+            "label": "Home",
+            "to": "/"
+          },
+          {
+            "label": "Collections",
+            "to": "/collections"
+          },
+          {
+            "label": "Rent",
+            "to": "/rent"
+          },
+          {
+            "label": "About",
+            "to": "/about"
+          }
+        ]
+      },
+      {
+        "title": "Customer Care",
+        "links": [
+          {
+            "label": "Contact Us",
+            "to": "/contact"
+          },
+          {
+            "label": "Returns & Exchange",
+            "to": "/returns"
+          },
+          {
+            "label": "Cancellation Policy",
+            "to": "/cancellation"
+          },
+          {
+            "label": "Size Guide",
+            "to": "/size-guide"
+          },
+          {
+            "label": "FAQs",
+            "to": "/faq"
+          }
+        ]
+      }
+    ]
+  },
+  "collection": {
+    "title": "Our Collections",
+    "subtitle": "Discover timeless elegance in every stitch.",
+    "rentalTitle": "The Rental Edit",
+    "rentalSubtitle": "Your dream lehenga, for your special dates.",
+    "image": "/assets/images/hq/collection-banner-photo.png"
+  },
+  "campaign": {
+    "enabled": true,
+    "title": "Crafted for your special day",
+    "image": "/assets/images/hq/bridal-campaign-photo.png",
+    "cta": "Discover Bridal",
+    "link": "/collections?category=Bridal"
+  },
+  "faq": [
+    {
+      "question": "Can I buy or rent a lehenga?",
+      "answer": "Each product shows its available purchase and rental options. Select your dates for rental availability."
+    },
+    {
+      "question": "How do I choose a size?",
+      "answer": "Use our size guide and contact the studio for help with fittings."
+    },
+    {
+      "question": "Where can I track my order?",
+      "answer": "Open My Orders to see the current status and courier tracking details."
+    },
+    {
+      "question": "Can I return an item?",
+      "answer": "Eligible delivered purchases can be requested from the order details within the configured return period."
+    }
+  ],
+  "sizeChart": {
+    "title": "Find Your Perfect Fit",
+    "subtitle": "Measurements in inches. For custom fitting, contact our studio.",
+    "rows": [
+      {
+        "size": "S",
+        "bust": "34",
+        "waist": "28",
+        "hip": "38"
+      },
+      {
+        "size": "M",
+        "bust": "36",
+        "waist": "30",
+        "hip": "40"
+      },
+      {
+        "size": "L",
+        "bust": "38",
+        "waist": "32",
+        "hip": "42"
+      },
+      {
+        "size": "XL",
+        "bust": "40",
+        "waist": "34",
+        "hip": "44"
+      },
+      {
+        "size": "XXL",
+        "bust": "42",
+        "waist": "36",
+        "hip": "46"
+      }
+    ],
+    "note": "These are general body measurements. Semi-stitched garments require final fitting."
+  },
+  "cartOffer": {
+    "enabled": true,
+    "title": "Get 10% OFF",
+    "subtitle": "on your first order",
+    "code": "WELCOME10"
+  }
+}

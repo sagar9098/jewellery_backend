@@ -7,7 +7,11 @@
     "start": "node src/server.js",
     "seed": "node src/shared/seeds/seed.js",
     "test": "node --test --test-concurrency=1 tests/integration/*.test.js",
-    "media:migrate": "node src/modules/media/media.migrate.js"
+    "migrate": "node src/migrations/cli.js up",
+    "media:migrate": "node src/modules/media/media.migrate.js",
+    "migrate:plan": "node src/migrations/cli.js plan",
+    "migrate:status": "node src/migrations/cli.js status",
+    "migrate:verify": "node src/migrations/cli.js verify"
   },
   "dependencies": {
     "express": "^5.1.0",

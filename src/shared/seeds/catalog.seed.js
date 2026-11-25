@@ -1,9 +1,11 @@
 import bcrypt from 'bcryptjs';
+import defaultExperience from './experience.json' with { type: 'json' };
 import { Product, User, Order, Coupon, Setting, Media, Carrier } from '../../models.js';
 import { config, ROOT, production } from '../../config/env.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { prepareSeedMedia, migrateSeedMedia } from './media.seed.js';
+import { ensureCatalogMetadata } from '../../modules/operations/catalog.service.js';
 export const seedCatalog = [['floral-pink-lehenga', 'Floral Pink Lehenga', 12999, 16999, 'Party Wear', 'Pink', '#ed99b5', 'Net', 'pink-product', 'New', 'pink'], ['royal-red-bridal-lehenga', 'Royal Red Bridal Lehenga', 24999, 29999, 'Bridal', 'Red', '#a51629', 'Silk', 'red-product', 'Best Seller', 'red'], ['designer-ivory-lehenga', 'Designer Ivory Lehenga', 18999, 22999, 'Designer', 'Ivory', '#e4cfab', 'Silk', 'ivory-product', 'Trending', 'ivory'], ['lavender-party-wear', 'Lavender Party Wear', 14999, 18999, 'Party Wear', 'Lavender', '#bda9d8', 'Net', 'lavender-product', '', 'lavender'], ['maroon-wedding-lehenga', 'Maroon Wedding Lehenga', 20999, 25999, 'Reception', 'Maroon', '#6f162c', 'Velvet', 'maroon-product', '', 'maroon'], ['peach-designer-lehenga', 'Peach Designer Lehenga', 15999, 19999, 'Designer', 'Pink', '#ecb3b0', 'Georgette', 'pink-product', '', 'pink'], ['heritage-red-silk-lehenga', 'Heritage Red Silk Lehenga', 28999, 34999, 'Bridal', 'Red', '#a51629', 'Silk', 'red-product', '', 'red'], ['ivory-garden-lehenga', 'Ivory Garden Lehenga', 21999, 26999, 'Reception', 'Ivory', '#e4cfab', 'Georgette', 'ivory-product', '', 'ivory']];
 export async function seedDatabase({
   force = false, cloudinary = production
@@ -113,6 +115,8 @@ export async function seedDatabase({
     upsert: true
   });
   const content = {
+    experience: defaultExperience,
+    commerce: {returnDays:7,returnsEnabled:true,exchangeEnabled:true,taxRate:0,taxIncluded:false,maintenance:false,maintenanceMessage:'Our studio is taking a short break. Please check back soon.',notifyOrderUpdates:true,emailOrderUpdates:false,gstin:''},
     seo: { title: '', description: 'Discover bridal, designer and party wear lehengas to buy or rent. Find your perfect celebration style.', image: '', noIndex: false },
     socialProof: { enabled: true, heading: 'What women love about us', audienceCount: 400000, audienceLabel: 'women', subtitle: 'Beautiful outfits. Unforgettable celebrations.', testimonials: [] },
     logoSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M8 29 4 12l10 8 6-14 6 14 10-8-4 17Z M9 34h22" fill="none" stroke="#ad8c51" stroke-width="2" stroke-linejoin="round"/></svg>',
@@ -291,6 +295,7 @@ export async function seedDatabase({
       password: 'Sagar@1234'
     }
   }, null, 2));
+  await ensureCatalogMetadata();
   return {
     products: await Product.countDocuments(),
     adminEmail: admin.email

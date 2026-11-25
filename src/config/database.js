@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config, ROOT, production } from './env.js';
 let embedded;
+let temporaryDbPath;
 export async function connectDatabase({
-  test = false
+  test = false, autoIndex = !production
 } = {}) {
   let uri = config.mongoUri;
   if (test || !uri) {
@@ -14,6 +15,7 @@ export async function connectDatabase({
       MongoMemoryReplSet
     } = await import('mongodb-memory-server');
     const dbPath = test ? fs.mkdtempSync(path.join(ROOT, '.local', 'test-db-')) : path.join(ROOT, '.local', 'mongo-data');
+    temporaryDbPath = test ? dbPath : undefined;
     fs.mkdirSync(dbPath, {
       recursive: true
     });
@@ -36,6 +38,8 @@ export async function connectDatabase({
     uri = embedded.getUri(test ? 'noore_test' : 'noore');
   }
   await mongoose.connect(uri, {
+    autoIndex,
+    autoCreate: autoIndex,
     serverSelectionTimeoutMS: 10000
   });
   return mongoose.connection;
@@ -46,4 +50,7 @@ export async function closeDatabase() {
     doCleanup: false,
     force: false
   });
+  if (temporaryDbPath && path.dirname(temporaryDbPath) === path.join(ROOT, '.local') && path.basename(temporaryDbPath).startsWith('test-db-')) fs.rmSync(temporaryDbPath, { recursive: true, force: true });
+  temporaryDbPath = undefined;
+  embedded = undefined;
 }

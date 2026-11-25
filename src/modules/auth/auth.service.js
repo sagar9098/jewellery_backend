@@ -13,6 +13,6 @@ export async function authenticate(data) {
   const user = await repository.findByEmail(data.email, {
     withPassword: true
   });
-  if (!user || !(await bcrypt.compare(data.password, user.passwordHash))) fail(401, 'Email or password is incorrect.');
+  if (!user || user.disabled || user.guest || !(await bcrypt.compare(data.password, user.passwordHash))) fail(401, 'Email or password is incorrect.');
   return user;
 }

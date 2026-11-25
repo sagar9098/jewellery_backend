@@ -12,8 +12,12 @@ export function publicUser(user) {
   return {
     id: String(user._id),
     name: user.name,
-    email: user.email,
+    email: user.contactEmail || user.email,
     role: user.role,
+    guest: Boolean(user.guest),
+    phoneVerified: Boolean(user.phoneVerified),
+    emailVerified: Boolean(user.emailVerified),
+    permissions: user.permissions || [],
     phone: user.phone || '',
     addresses: user.addresses,
     wishlist: user.wishlist,
@@ -22,7 +26,7 @@ export function publicUser(user) {
 }
 export function sessionCookie(res, user) {
   res.cookie('noore_session', jwt.sign({
-    sub: String(user._id)
+    sub: String(user._id), v: user.sessionVersion || 0
   }, config.jwtSecret, {
     expiresIn: '7d',
     algorithm: 'HS256'
@@ -42,7 +46,7 @@ export async function auth(req, res, next) {
       algorithms: ['HS256']
     });
     req.user = await User.findById(claims.sub);
-    if (!req.user) return next(Object.assign(new Error('Account not found.'), {
+    if (!req.user || req.user.disabled || (claims.v || 0) !== (req.user.sessionVersion || 0)) return next(Object.assign(new Error('Account unavailable or session expired. Please sign in again.'), {
       status: 401
     }));
     next();
@@ -53,6 +57,18 @@ export async function auth(req, res, next) {
   }
 }
 export function admin(req, res, next) {
+  if (req.user.role === 'staff') {
+    const resource = req.path.split('/').filter(Boolean)[0] || 'dashboard';
+    const permissions = req.user.permissions || [];
+    const canReadDependency = req.method === 'GET' && (
+      resource === 'products' && permissions.includes('inventory') ||
+      resource === 'carriers' && permissions.includes('orders') ||
+      resource === 'orders' && permissions.includes('refunds')
+    );
+    if (canReadDependency) return next();
+    if (['staff', 'integrations', 'audit'].includes(resource) || !(req.user.permissions || []).includes(resource)) return next(Object.assign(new Error('Your staff role does not permit this action.'), { status: 403 }));
+    return next();
+  }
   if (req.user.role !== 'admin') return next(Object.assign(new Error('Administrator access required.'), {
     status: 403
   }));

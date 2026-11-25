@@ -255,7 +255,7 @@ If both projects are installed together, the backend can alternatively serve a s
 - Back up MongoDB and the stable credential-encryption key. Rotating that key requires re-entering encrypted integration values.
 - Keep `.local/`, `uploads/`, `.env`, logs and dependencies out of Git. Use persistent storage if local uploads are enabled during development.
 - Run `npm ci` from the committed lockfile and `npm test` before a release.
-- The standalone install and all 15 integration tests were verified. Provider HTTP calls in tests are mocked; they are not evidence of a live merchant charge or a live Cloudinary upload.
+- The standalone install and all 52 integration tests were verified. Provider HTTP calls in tests are mocked; they are not evidence of a live merchant charge or a live Cloudinary upload.
 - Use the frontend to verify your own gateway test keys, webhook delivery, courier rate setup, Cloudinary account and production HTTPS origin.
 
 ## Troubleshooting
@@ -299,3 +299,7 @@ Admin website settings validate and persist `navigation`, `socialProof` and `seo
 Products accept an optional `seo` object (`title`, `description`, `image`, `noIndex`). Website SEO uses the same fields. These fields are consumed by the frontend's Vercel HTML renderer, client metadata updates and live sitemap. Cloudinary seed migration also updates product SEO image references. Only administrators can modify these settings.
 
 Deploy the frontend changes as well: its `vercel.json` and HTML renderer fix direct `/admin` and `/login` requests returning Vercel 404s. `API_URL` must be configured on Vercel; backend `CLIENT_URL` remains the exact frontend origin. Administrator authentication is still enforced.
+
+### Versioned database migrations
+
+`npm run migrate` now applies numbered forward-only migrations with checksums, a database-wide lock, preflight checks and persistent history. Use `npm run migrate:plan` (or `npm run migrate -- --dry-run`) before applying, and `npm run migrate:verify` afterward. `npm run migrate:status` shows the current versions. The legacy migration entry point remains compatible. Production automatic Mongoose index creation is disabled; migration 004 adds the required indexes explicitly and never drops an existing index. Run these commands against staging first. See the [migration guide](docs/MIGRATIONS.md) for the complete release/recovery procedure. Provider sandbox checks and production migration/deployment remain separate authorized operations.

@@ -1,11 +1,12 @@
 import * as service from './user.service.js';
 import { profileSchema, passwordSchema, bagSchema } from './user.validation.js';
-import { publicUser } from '../../middlewares/auth.middleware.js';
+import { publicUser, sessionCookie } from '../../middlewares/auth.middleware.js';
 export async function handle1(req, res) {
   res.json(publicUser(await service.updateProfile(req.user, profileSchema.parse(req.body))));
 }
 export async function handle2(req, res) {
-  await service.updatePassword(req.user._id, passwordSchema.parse(req.body));
+  const updated = await service.updatePassword(req.user._id, passwordSchema.parse(req.body));
+  sessionCookie(res, updated);
   res.json({
     ok: true
   });

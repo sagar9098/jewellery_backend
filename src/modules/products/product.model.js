@@ -1,6 +1,12 @@
 import mongoose from 'mongoose';
+import { variantSku } from './variant-sku.js';
 import { Schema, model, address, layer, transform } from '../../shared/helpers/model-schemas.js';
-export const Product = model('Product', new Schema({
+const productSchema = new Schema({
+  brand: { type: String, default: '' },
+  audience: { type: String, default: 'Women' },
+  subcategory: { type: String, default: '' },
+  trending: { type: Boolean, default: false },
+  returnEligible: { type: Boolean, default: true },
   seo: { title: String, description: String, image: String, noIndex: Boolean },
   slug: {
     type: String,
@@ -80,6 +86,10 @@ export const Product = model('Product', new Schema({
     default: 0
   },
   variants: [{
+    sku: String,
+    color: String,
+    price: Number,
+    images: [String],
     size: {
       type: String,
       required: true
@@ -101,5 +111,11 @@ export const Product = model('Product', new Schema({
     layers: [layer]
   }
 }, {
-  timestamps: true
-}));
+  timestamps: true, optimisticConcurrency: true
+});
+productSchema.pre('validate',function(){
+ for(const [index,v] of this.variants.entries())if(!v.sku)v.sku=variantSku(this,v,index);
+});
+productSchema.index({'variants.sku':1},{unique:true,sparse:true});
+productSchema.index({active:1,category:1,createdAt:-1});
+export const Product=model('Product',productSchema);

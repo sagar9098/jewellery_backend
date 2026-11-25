@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { seoInput } from '../../shared/utils/seo.validation.js';
 import { id, image, transform } from '../../shared/utils/validation.js';
 export const productInput = z.object({
+  brand: z.string().max(100).optional(), audience: z.string().max(50).optional(), subcategory: z.string().max(100).optional(), trending: z.boolean().optional(), returnEligible: z.boolean().optional(),
   seo: seoInput.optional(),
   name: z.string().trim().min(3).max(150),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(150),
@@ -26,9 +27,13 @@ export const productInput = z.object({
   featured: z.boolean(),
   active: z.boolean(),
   variants: z.array(z.object({
-    size: z.enum(['S', 'M', 'L', 'XL', 'XXL']),
+    sku: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/).optional(),
+    color: z.string().max(30).optional(),
+    price: z.number().int().positive().optional(),
+    images: z.array(image).max(10).optional(),
+    size: z.string().trim().min(1).max(30),
     stock: z.number().int().min(0).max(100000)
-  })).min(1).max(5),
+  })).min(1).max(100),
   studio: z.object({
     background: image.or(z.literal('')),
     model: image.or(z.literal('')),
@@ -41,4 +46,4 @@ export const productInput = z.object({
       transform
     })).max(10)
   }).optional()
-}).refine(v => new Set(v.variants.map(x => x.size)).size === v.variants.length, 'Sizes must be unique.');
+}).refine(v => new Set(v.variants.map(x => x.size + ':' + (x.color || v.color))).size === v.variants.length, 'Size and color combinations must be unique.').refine(v => new Set(v.variants.filter(x => x.sku).map(x => x.sku)).size === v.variants.filter(x => x.sku).length, 'SKUs must be unique.');

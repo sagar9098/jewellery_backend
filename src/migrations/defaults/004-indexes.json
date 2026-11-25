@@ -1,0 +1,174 @@
+[
+  {
+    "collection": "products",
+    "key": {
+      "slug": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "products",
+    "key": {
+      "variants.sku": 1
+    },
+    "options": {
+      "unique": true,
+      "sparse": true
+    }
+  },
+  {
+    "collection": "products",
+    "key": {
+      "active": 1,
+      "category": 1,
+      "createdAt": -1
+    },
+    "options": {}
+  },
+  {
+    "collection": "users",
+    "key": {
+      "email": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "orders",
+    "key": {
+      "number": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "orders",
+    "key": {
+      "user": 1,
+      "requestId": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "coupons",
+    "key": {
+      "code": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "settings",
+    "key": {
+      "key": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "subscribers",
+    "key": {
+      "email": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "categories",
+    "key": {
+      "slug": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "attributes",
+    "key": {
+      "kind": 1,
+      "name": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "reviews",
+    "key": {
+      "user": 1,
+      "product": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "returnrequests",
+    "key": {
+      "order": 1,
+      "itemIndex": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "auditlogs",
+    "key": {
+      "createdAt": -1
+    },
+    "options": {}
+  },
+  {
+    "collection": "inventorytransactions",
+    "key": {
+      "product": 1,
+      "createdAt": -1
+    },
+    "options": {}
+  },
+  {
+    "collection": "notifications",
+    "key": {
+      "user": 1,
+      "createdAt": -1
+    },
+    "options": {}
+  },
+  {
+    "collection": "authtokens",
+    "key": {
+      "hash": 1
+    },
+    "options": {
+      "unique": true
+    }
+  },
+  {
+    "collection": "authtokens",
+    "key": {
+      "expiresAt": 1
+    },
+    "options": {
+      "expireAfterSeconds": 0
+    }
+  },
+  {
+    "collection": "refunds",
+    "key": {
+      "key": 1
+    },
+    "options": {
+      "unique": true
+    }
+  }
+]

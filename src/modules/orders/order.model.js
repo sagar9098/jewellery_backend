@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
 import { Schema, model, address, layer, transform } from '../../shared/helpers/model-schemas.js';
 export const Order = model('Order', new Schema({
+  seller: Schema.Types.Mixed,
+  refundReserved: { type: Number, default: 0 },
+  refundedAmount: { type: Number, default: 0 },
   number: {
     type: String,
     unique: true
@@ -15,6 +18,8 @@ export const Order = model('Order', new Schema({
     required: true
   },
   items: [{
+    variantSku: String,
+    color: String,
     product: {
       type: Schema.Types.ObjectId,
       ref: 'Product'
@@ -32,6 +37,10 @@ export const Order = model('Order', new Schema({
     deposit: Number
   }],
   address,
+  billingAddress: address,
+  tax: { type: Number, default: 0 },
+  taxRate: { type: Number, default: 0 },
+  taxIncluded: { type: Boolean, default: false },
   depositAmount: {
     type: Number,
     default: 0
@@ -51,7 +60,9 @@ export const Order = model('Order', new Schema({
   },
   carrierName: String,
   trackingUrl: String,
+  paymentSetupAt: Date,
   payment: {
+    setupStartedAt: Date,
     provider: String,
     gatewayOrderId: String,
     sessionId: String,
@@ -70,7 +81,7 @@ export const Order = model('Order', new Schema({
   },
   status: {
     type: String,
-    enum: ['Processing', 'Shipped', 'Delivered', 'Returned', 'Cancelled'],
+    enum: ['Pending', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Returned', 'Cancelled'],
     default: 'Processing'
   },
   tracking: String,

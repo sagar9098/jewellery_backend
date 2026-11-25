@@ -1,12 +1,19 @@
+import { audit } from '../operations/operations.service.js';
+import { saveAdminProduct } from '../products/product.admin.service.js';
 import { storeImage } from '../media/media.service.js';
+import { experienceInput } from '../settings/experience.validation.js';
 import { seoInput, socialProofInput } from '../../shared/utils/seo.validation.js';
 import { mongoose, fs, path, crypto, ROOT, config, production, z, bcrypt, Product, User, Order, Coupon, Setting, Media, Carrier, Subscriber, Message, auth, admin, sessionCookie, publicUser, encrypt, cleanSvg, fail, publicPayments, integrations, beginPayment, verifyRazorpay, refreshStripe, calculateCart, createOrder, changeOrderStatus, loginLimit, id, email, address, image, transform, productInput, carrierInput, safeId, cartInput, couponInput, uploads, upload } from '../../shared/helpers/controller-context.js';
 export const getAdminDashboard = async (req, res) => {
-  const [orders, products, customers, recent, lowStock, subscribers] = await Promise.all([Order.find(), Product.countDocuments({
+  const orderFilter={};
+  for(const [key,operator] of [['from','$gte'],['to','$lte']])if(req.query[key]){const value=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(req.query[key]);orderFilter.createdAt={...orderFilter.createdAt,[operator]:new Date(value+(key==='to'?'T23:59:59.999Z':'T00:00:00.000Z'))};}
+  if (Object.values(orderFilter.createdAt || {}).some(d => !Number.isFinite(d.getTime()))) fail(400, 'Choose valid dates.');
+  if(orderFilter.createdAt?.$gte>orderFilter.createdAt?.$lte)fail(400,'Choose a valid date range.');
+  const [orders, products, customers, recent, lowStock, subscribers] = await Promise.all([Order.find(orderFilter), Product.countDocuments({
     active: true
   }), User.countDocuments({
     role: 'customer'
-  }), Order.find().populate('user', 'name email').sort({
+  }), Order.find(orderFilter).populate('user', 'name email').sort({
     createdAt: -1
   }).limit(6), Product.find({
     active: true,
@@ -49,14 +56,8 @@ export const getAdminDashboard = async (req, res) => {
 export const getAdminProducts = async (req, res) => res.json(await Product.find().sort({
   createdAt: -1
 }));
-export const postAdminProducts = async (req, res) => res.status(201).json(await Product.create(productInput.parse(req.body)));
-export const putAdminProductsById = async (req, res) => {
-  const p = await Product.findById(req.params.id);
-  if (!p) fail(404, 'Product not found.');
-  Object.assign(p, productInput.parse(req.body));
-  await p.save();
-  res.json(p);
-};
+export const postAdminProducts = async (req, res) => res.status(201).json(await saveAdminProduct(req.user._id, null, req.body));
+export const putAdminProductsById = async (req, res) => res.json(await saveAdminProduct(req.user._id, req.params.id, req.body));
 export const deleteAdminProductsById = async (req, res) => {
   await Product.updateOne({
     _id: req.params.id
@@ -74,7 +75,7 @@ export const getAdminOrders = async (req, res) => res.json(await Order.find().po
 }));
 export const putAdminOrdersById = async (req, res) => {
   const d = z.object({
-    status: z.enum(['Processing', 'Shipped', 'Delivered', 'Returned', 'Cancelled']),
+    status: z.enum(['Pending', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Returned', 'Cancelled']),
     tracking: z.string().max(150).optional(),
     notes: z.string().max(2000).optional(),
     carrierId: id.optional()
@@ -91,7 +92,9 @@ export const putAdminOrdersById = async (req, res) => {
       trackingUrl: c.trackingUrl
     });
   }
-  res.json(await changeOrderStatus(req.params.id, d.status, extra));
+  const updated = await changeOrderStatus(req.params.id, d.status, extra);
+  await audit(req.user._id,'status','orders',updated._id,{status:d.status});
+  res.json(updated);
 };
 export const getAdminCustomers = async (req, res) => res.json(await User.find({
   role: 'customer'
@@ -138,6 +141,8 @@ export const getAdminSettings = async (req, res) => {
 };
 export const putAdminSettings = async (req, res) => {
   const schema = z.object({
+    commerce: z.object({ notifyOrderUpdates: z.boolean().optional(), emailOrderUpdates: z.boolean().optional(), returnDays: z.number().int().min(0).max(90), returnsEnabled: z.boolean(), exchangeEnabled: z.boolean(), taxRate: z.number().min(0).max(50), taxIncluded: z.boolean(), maintenance: z.boolean(), maintenanceMessage: z.string().max(500), gstin: z.string().max(30).optional() }).optional(),
+    experience: experienceInput.optional(),
     seo: seoInput.optional(),
     socialProof: socialProofInput.optional(),
     navigation: z.array(z.object({ label: z.string().trim().min(1).max(40), to: z.string().regex(/^\/(?!\/)/).max(200), enabled: z.boolean() })).min(1).max(10).optional(),
@@ -193,6 +198,7 @@ export const putAdminSettings = async (req, res) => {
   }, {
     upsert: true
   });
+  await audit(req.user._id,'update','settings','site');
   res.json(data);
 };
 export const putAdminIntegrations = async (req, res) => {

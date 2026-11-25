@@ -10,6 +10,7 @@ export const postCheckoutQuote = async (req, res) => {
 export const postOrders = async (req, res) => {
   const d = cartInput.extend({
     address,
+    billingAddress: address.optional(),
     paymentMethod: z.enum(['cod', 'razorpay', 'stripe']),
     expectedTotal: z.number().int().nonnegative().optional(),
     requestId: z.string().uuid()
@@ -24,7 +25,7 @@ export const postOrders = async (req, res) => {
   try {
     if (order.paymentStatus !== 'paid' && order.status !== 'Cancelled') payment = await beginPayment(order, req.user);
   } catch (e) {
-    if (order.paymentMethod !== 'cod') await changeOrderStatus(order._id, 'Cancelled', {
+    if (order.paymentMethod !== 'cod' && e.status !== 409) await changeOrderStatus(order._id, 'Cancelled', {
       notes: 'Payment setup failed; stock released.'
     });
     throw e;

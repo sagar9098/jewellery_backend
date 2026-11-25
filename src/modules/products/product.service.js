@@ -18,13 +18,16 @@ export async function listProducts(input) {
     $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
     $options: 'i'
   };
-  for (const field of ['category', 'color', 'fabric']) if (input[field]) query[field] = {
+  for (const field of ['category', 'fabric', 'brand', 'audience', 'subcategory']) if (input[field]) query[field] = {
     $in: String(input[field]).split(',').slice(0, 10)
   };
   if (['sale', 'rent'].includes(input.mode)) query.offerType = {
     $in: [input.mode, 'both']
   };
   if (input.featured === 'true') query.featured = true;
+  if (input.trending === 'true') query.trending = true;
+  if (input.size || input.inStock === 'true') query.variants = { $elemMatch: { ...(input.size ? { size: { $in: String(input.size).split(',').slice(0, 20) } } : {}), ...(input.inStock === 'true' ? { stock: { $gt: 0 } } : {}) } };
+  if (input.rating) { const rating = Number(input.rating); if (!Number.isFinite(rating) || rating < 0 || rating > 5) fail(400, 'Invalid rating.'); query.rating = { $gte: rating }; }
   if (input.min !== undefined) {
     const min = Number(input.min);
     if (!Number.isFinite(min) || min < 0) fail(400, 'Invalid minimum price.');
@@ -40,7 +43,19 @@ export async function listProducts(input) {
       $lte: max
     };
   }
-  const sort = {
+  const colors=input.color?String(input.color).split(',').slice(0,20):[],sizes=input.size?String(input.size).split(',').slice(0,20):[];
+  if(colors.length||priceKey==='price'&&query.price){
+    const bounds=priceKey==='price'?query.price||{}:{};
+    if(priceKey==='price')delete query.price;
+    const effectiveColor={$cond:[{$in:[{$ifNull:['$$variant.color','']},['']]},'$color','$$variant.color']};
+    query.$expr={$anyElementTrue:[{$map:{input:'$variants',as:'variant',in:{$and:[
+      ...(colors.length?[{$in:[effectiveColor,colors]}]:[]),
+      ...(sizes.length?[{$in:['$$variant.size',sizes]}]:[]),
+      ...(input.inStock==='true'?[{$gt:['$$variant.stock',0]}]:[]),
+      ...(bounds.$gte!==undefined?[{$gte:[{$ifNull:['$$variant.price','$price']},bounds.$gte]}]:[]),
+      ...(bounds.$lte!==undefined?[{$lte:[{$ifNull:['$$variant.price','$price']},bounds.$lte]}]:[])
+    ]}}}]};
+  }  const sort = {
     popular: {
       featured: -1,
       reviewCount: -1
@@ -53,7 +68,9 @@ export async function listProducts(input) {
     },
     newest: {
       createdAt: -1
-    }
+    },
+    rating: { rating: -1, reviewCount: -1 },
+    discount: { discountPercent: -1 }
   }[input.sort] || {
     featured: -1,
     createdAt: 1

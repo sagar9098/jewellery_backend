@@ -1,6 +1,13 @@
 import mongoose from 'mongoose';
 import { Schema, model, address, layer, transform } from '../../shared/helpers/model-schemas.js';
 export const User = model('User', new Schema({
+  guest: { type: Boolean, default: false },
+  contactEmail: String,
+  phoneVerified: { type: Boolean, default: false },
+  emailVerified: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
+  sessionVersion: { type: Number, default: 0 },
+  permissions: [String],
   name: {
     type: String,
     required: true
@@ -18,7 +25,7 @@ export const User = model('User', new Schema({
   },
   role: {
     type: String,
-    enum: ['customer', 'admin'],
+    enum: ['customer', 'admin', 'staff'],
     default: 'customer'
   },
   phone: String,
@@ -28,6 +35,7 @@ export const User = model('User', new Schema({
     ref: 'Product'
   }],
   cart: [{
+    variantSku: String,
     product: {
       type: Schema.Types.ObjectId,
       ref: 'Product'

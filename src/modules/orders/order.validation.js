@@ -3,7 +3,8 @@ import { id, image, transform } from '../../shared/utils/validation.js';
 export const cartInput = z.object({
   items: z.array(z.object({
     product: id,
-    size: z.enum(['S', 'M', 'L', 'XL', 'XXL']),
+    variantSku: z.string().max(100).optional(),
+    size: z.string().min(1).max(30),
     quantity: z.number().int().min(1).max(10),
     mode: z.enum(['sale', 'rent']).default('sale'),
     startDate: z.string().optional(),

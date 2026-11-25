@@ -12,7 +12,8 @@ export const passwordSchema = z.object({
 export const bagSchema = z.object({
   cart: z.array(z.object({
     product: id,
-    size: z.enum(['S', 'M', 'L', 'XL', 'XXL']),
+    variantSku: z.string().max(100).optional(),
+    size: z.string().min(1).max(30),
     quantity: z.number().int().min(1).max(10),
     mode: z.enum(['sale', 'rent']).default('sale'),
     startDate: z.string().optional(),

@@ -41,6 +41,12 @@ async function providerFetch(url, options) {
   return body;
 }
 export async function beginPayment(order, user) {
+  if (order.paymentMethod === 'cod') return { provider: 'cod' };
+  const lock = await Order.updateOne({ _id: order._id, $or: [{ 'paymentSetupAt': null }, { 'paymentSetupAt': { $lt: new Date(Date.now() - 60000) } }] }, { $set: { 'paymentSetupAt': new Date() } });
+  if (!lock.modifiedCount) fail(409, 'Payment setup is already in progress. Please wait before retrying this order.');
+  try { return await setupPayment(order, user); } finally { await Order.updateOne({ _id: order._id }, { $unset: { 'paymentSetupAt': '' } }); }
+}
+async function setupPayment(order, user) {
   const keys = await integrations();
   if (order.paymentMethod === 'razorpay') {
     if (!keys.razorpayKeyId || !keys.razorpayKeySecret) fail(503, 'Razorpay is not configured.');
@@ -78,7 +84,7 @@ export async function beginPayment(order, user) {
       }))?.value.brand || 'Nooré',
       prefill: {
         name: user.name,
-        email: user.email,
+        email: user.contactEmail || user.email,
         contact: order.address.phone
       }
     };
@@ -89,7 +95,7 @@ export async function beginPayment(order, user) {
       mode: 'payment',
       success_url: config.clientUrl + '/payment/success?order=' + order._id,
       cancel_url: config.clientUrl + '/payment/cancel?order=' + order._id,
-      customer_email: user.email,
+      customer_email: user.contactEmail || user.email,
       'line_items[0][price_data][currency]': 'inr',
       'line_items[0][price_data][product_data][name]': 'Nooré order ' + order.number,
       'line_items[0][price_data][unit_amount]': String(order.total * 100),
@@ -126,12 +132,11 @@ export async function markPaid(orderId, provider, paymentId, amount, currency) {
   const order = await Order.findById(orderId);
   if (!order || order.paymentMethod !== provider) fail(400, 'Payment does not match the order.');
   if (amount !== order.total * 100 || currency.toUpperCase() !== 'INR') fail(400, 'Payment amount or currency does not match.');
+  if (order.paymentStatus === 'refunded') return order;
   if (order.status === 'Cancelled') fail(409, 'This order was cancelled. Contact the studio to resolve this payment.');
   await Order.updateOne({
     _id: orderId,
-    paymentStatus: {
-      $ne: 'paid'
-    }
+    paymentStatus: 'pending'
   }, {
     $set: {
       paymentStatus: 'paid',
