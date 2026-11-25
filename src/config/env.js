@@ -15,7 +15,7 @@ dotenv.config({
   path: path.join(ROOT, 'backend', '.env'),
   quiet: true
 });
-export const production = process.env.NODE_ENV === 'production';
+export const production = process.env.NODE_ENV === 'production' || process.env.RENDER === 'true';
 fs.mkdirSync(path.join(ROOT, '.local'), {
   recursive: true
 });
