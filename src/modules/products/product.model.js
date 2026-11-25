@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Schema, model, address, layer, transform } from '../../shared/helpers/model-schemas.js';
 export const Product = model('Product', new Schema({
+  seo: { title: String, description: String, image: String, noIndex: Boolean },
   slug: {
     type: String,
     unique: true,

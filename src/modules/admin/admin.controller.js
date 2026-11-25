@@ -1,4 +1,5 @@
 import { storeImage } from '../media/media.service.js';
+import { seoInput, socialProofInput } from '../../shared/utils/seo.validation.js';
 import { mongoose, fs, path, crypto, ROOT, config, production, z, bcrypt, Product, User, Order, Coupon, Setting, Media, Carrier, Subscriber, Message, auth, admin, sessionCookie, publicUser, encrypt, cleanSvg, fail, publicPayments, integrations, beginPayment, verifyRazorpay, refreshStripe, calculateCart, createOrder, changeOrderStatus, loginLimit, id, email, address, image, transform, productInput, carrierInput, safeId, cartInput, couponInput, uploads, upload } from '../../shared/helpers/controller-context.js';
 export const getAdminDashboard = async (req, res) => {
   const [orders, products, customers, recent, lowStock, subscribers] = await Promise.all([Order.find(), Product.countDocuments({
@@ -137,6 +138,9 @@ export const getAdminSettings = async (req, res) => {
 };
 export const putAdminSettings = async (req, res) => {
   const schema = z.object({
+    seo: seoInput.optional(),
+    socialProof: socialProofInput.optional(),
+    navigation: z.array(z.object({ label: z.string().trim().min(1).max(40), to: z.string().regex(/^\/(?!\/)/).max(200), enabled: z.boolean() })).min(1).max(10).optional(),
     pages: z.record(z.string(), z.object({
       title: z.string().max(150),
       body: z.string().max(20000)

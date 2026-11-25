@@ -74,3 +74,22 @@ test('public seed images can be embedded by a separately hosted storefront',asyn
  const apiResponse=await request(app).get('/api/health');
  assert.equal(apiResponse.headers['cross-origin-resource-policy'],'same-origin');
 });
+
+test('admin manages community stories and website/product SEO; draft quotes stay private',async()=>{
+ const original=(await admin.get('/api/admin/settings')).body.site;
+ const socialProof={enabled:true,heading:'Your stories',audienceCount:400000,audienceLabel:'women',subtitle:'Celebrations to remember',testimonials:[{name:'Published customer',location:'Jaipur',quote:'A beautiful celebration outfit.',rating:5,image:'',published:true},{name:'Draft customer',location:'',quote:'Draft feedback',rating:4,image:'',published:false}]};
+ const seo={title:'Bridal Lehengas',description:'Buy and rent designer styles',image:'https://res.cloudinary.com/test/preview.png',noIndex:false};
+ try{
+  const navigation=[{label:'Home',to:'/',enabled:true},{label:'Rentals',to:'/rent',enabled:true}];
+  let result=await admin.put('/api/admin/settings').send({...original,socialProof,seo,navigation});assert.equal(result.status,200,JSON.stringify(result.body));
+  assert.deepEqual((await request(app).get('/api/site')).body.navigation,navigation);
+  assert.equal((await admin.put('/api/admin/settings').send({...original,navigation:[{label:'Bad',to:'//external.example',enabled:true}]})).status,400);
+  const site=(await request(app).get('/api/site')).body;assert.deepEqual(site.seo,seo);assert.equal(site.socialProof.audienceCount,400000);assert.equal(site.socialProof.testimonials.length,1);assert.equal(site.socialProof.testimonials[0].name,'Published customer');
+  assert.equal((await admin.get('/api/admin/settings')).body.site.socialProof.testimonials.length,2);
+  assert.equal((await admin.put('/api/admin/settings').send({...original,socialProof:{...socialProof,audienceCount:-1}})).status,400);
+  const p=(await admin.get('/api/admin/products')).body.find(p=>p.slug==='floral-pink-lehenga');
+  result=await admin.put('/api/admin/products/'+p._id).send({...p,seo});assert.equal(result.status,200,JSON.stringify(result.body));
+  assert.deepEqual((await request(app).get('/api/products/'+p.slug)).body.seo,seo);
+  assert.equal((await customer.put('/api/admin/settings').send({...original,seo})).status,403);
+ }finally{await admin.put('/api/admin/settings').send(original)}
+});

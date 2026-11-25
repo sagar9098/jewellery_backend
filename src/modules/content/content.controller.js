@@ -9,6 +9,7 @@ export const getSite = async (req, res) => {
   });
   res.json({
     ...setting?.value,
+    socialProof: setting?.value?.socialProof ? { ...setting.value.socialProof, testimonials: (setting.value.socialProof.testimonials || []).filter(t => t.published) } : { enabled: true, heading: 'What women love about us', audienceCount: 400000, audienceLabel: 'women', subtitle: 'Beautiful outfits. Unforgettable celebrations.', testimonials: [] },
     mediaUrls: Object.fromEntries(Object.entries((await Setting.findOne({ key: 'seed-cloudinary-media' }).lean())?.value?.files || {}).map(([source, asset]) => [source, asset.url])),
     payments: await publicPayments()
   });

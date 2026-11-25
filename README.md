@@ -255,7 +255,7 @@ If both projects are installed together, the backend can alternatively serve a s
 - Back up MongoDB and the stable credential-encryption key. Rotating that key requires re-entering encrypted integration values.
 - Keep `.local/`, `uploads/`, `.env`, logs and dependencies out of Git. Use persistent storage if local uploads are enabled during development.
 - Run `npm ci` from the committed lockfile and `npm test` before a release.
-- The standalone install and all 13 integration tests were verified. Provider HTTP calls in tests are mocked; they are not evidence of a live merchant charge or a live Cloudinary upload.
+- The standalone install and all 15 integration tests were verified. Provider HTTP calls in tests are mocked; they are not evidence of a live merchant charge or a live Cloudinary upload.
 - Use the frontend to verify your own gateway test keys, webhook delivery, courier rate setup, Cloudinary account and production HTTPS origin.
 
 ## Troubleshooting
@@ -291,3 +291,11 @@ The production seed uploads all 21 included PNGs: catalog photos, banners, campa
 Uploads use content-based public IDs and a database checkpoint after each successful upload. Reruns reuse unchanged assets and resume after upload failures. Missing credentials or failed uploads fail the seed instead of creating local production image paths. Keep the included asset directories in the backend deployment for seeding. Development seeds continue using local assets.
 
 Automated integration tests mock Cloudinary; actual production upload requires your account credentials and running the seed against your production database.
+
+### Community content and SEO
+
+Admin website settings validate and persist `navigation`, `socialProof` and `seo`. Navigation accepts internal paths only. Community settings include the editable 400,000 audience count, heading/subtitle and up to 30 customer testimonials; the public site endpoint omits unpublished testimonials. No fictional customer reviews are seeded. Normal seeding supplies missing defaults without overwriting existing merchant content.
+
+Products accept an optional `seo` object (`title`, `description`, `image`, `noIndex`). Website SEO uses the same fields. These fields are consumed by the frontend's Vercel HTML renderer, client metadata updates and live sitemap. Cloudinary seed migration also updates product SEO image references. Only administrators can modify these settings.
+
+Deploy the frontend changes as well: its `vercel.json` and HTML renderer fix direct `/admin` and `/login` requests returning Vercel 404s. `API_URL` must be configured on Vercel; backend `CLIENT_URL` remains the exact frontend origin. Administrator authentication is still enforced.

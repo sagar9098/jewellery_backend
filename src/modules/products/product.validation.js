@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import { seoInput } from '../../shared/utils/seo.validation.js';
 import { id, image, transform } from '../../shared/utils/validation.js';
 export const productInput = z.object({
+  seo: seoInput.optional(),
   name: z.string().trim().min(3).max(150),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(150),
   price: z.number().int().positive(),

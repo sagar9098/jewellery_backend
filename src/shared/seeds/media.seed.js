@@ -49,7 +49,7 @@ export async function migrateSeedMedia(urls) {
       }
     }
   };
-  await visit(Product, {}, ['images', 'studio']);
+  await visit(Product, {}, ['images', 'studio', 'seo']);
   await visit(Media, { src: { $in: Object.keys(urls) } }, ['src']);
   await visit(Setting, { key: 'site' }, ['value']);
   await visit(Order, {}, ['items']);

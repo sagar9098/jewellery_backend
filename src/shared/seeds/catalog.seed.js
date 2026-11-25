@@ -113,6 +113,8 @@ export async function seedDatabase({
     upsert: true
   });
   const content = {
+    seo: { title: '', description: 'Discover bridal, designer and party wear lehengas to buy or rent. Find your perfect celebration style.', image: '', noIndex: false },
+    socialProof: { enabled: true, heading: 'What women love about us', audienceCount: 400000, audienceLabel: 'women', subtitle: 'Beautiful outfits. Unforgettable celebrations.', testimonials: [] },
     logoSvg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M8 29 4 12l10 8 6-14 6 14 10-8-4 17Z M9 34h22" fill="none" stroke="#ad8c51" stroke-width="2" stroke-linejoin="round"/></svg>',
     theme: {
       accent: '#691027',
