@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ROOT } from '../../config/env.js';
+import { BACKEND_ROOT } from '../../config/env.js';
 import { Product, Order, Setting, Media } from '../../models.js';
 import { cloudinaryCredentials, uploadCloudinary } from '../../modules/media/media.service.js';
 
@@ -12,13 +12,18 @@ export async function prepareSeedMedia() {
   const saved = await Setting.findOne({ key }).lean();
   const files = saved?.value?.cloud === cloud ? { ...saved.value.files } : {};
   const urls = {};
-  for (const directory of ['hq', 'layers']) {
-    const folder = path.join(ROOT, 'assets', 'images', directory);
+  const directories = [
+    { directory: 'hq', assetPath: 'images/hq' },
+    { directory: 'layers', assetPath: 'images/layers' },
+    { directory: 'aura', assetPath: 'aura' }
+  ];
+  for (const { directory, assetPath } of directories) {
+    const folder = path.join(BACKEND_ROOT, 'assets', assetPath);
     const names = (await fs.readdir(folder)).filter(name => name.endsWith('.png')).sort();
     if (!names.length) throw new Error(`Seed images missing from ${folder}`);
     for (const name of names) {
       const filename = path.join(folder, name);
-      const source = `/assets/images/${directory}/${name}`;
+      const source = `/assets/${assetPath}/${name}`;
       const hash = crypto.createHash('sha256').update(await fs.readFile(filename)).digest('hex');
       if (files[source]?.hash !== hash || !files[source]?.url?.startsWith('https://')) {
         const publicId = `seed-${directory}-${name.replace(/\.png$/, '')}-${hash.slice(0, 24)}`;
@@ -49,7 +54,7 @@ export async function migrateSeedMedia(urls) {
       }
     }
   };
-  await visit(Product, {}, ['images', 'studio', 'seo']);
+  await visit(Product, {}, ['images', 'variants', 'studio', 'seo']);
   await visit(Media, { src: { $in: Object.keys(urls) } }, ['src']);
   await visit(Setting, { key: 'site' }, ['value']);
   await visit(Order, {}, ['items']);

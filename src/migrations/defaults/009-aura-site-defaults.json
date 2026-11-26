@@ -1,0 +1,196 @@
+{
+  "commerce": {
+    "returnDays": 7,
+    "returnsEnabled": true,
+    "exchangeEnabled": true,
+    "taxRate": 0,
+    "taxIncluded": false,
+    "maintenance": false,
+    "maintenanceMessage": "Our studio is taking a short break. Please check back soon.",
+    "notifyOrderUpdates": true,
+    "emailOrderUpdates": false,
+    "gstin": ""
+  },
+  "seo": {
+    "title": "Aura Jewels | Fine Jewellery for Every Story",
+    "description": "Explore rings, earrings, necklaces, bracelets, and bridal jewellery at Aura Jewels. Discover designs for celebrations and everyday wear.",
+    "image": "",
+    "noIndex": false
+  },
+  "socialProof": {
+    "enabled": true,
+    "heading": "What Our Customers Say",
+    "audienceCount": 0,
+    "audienceLabel": "customers",
+    "subtitle": "",
+    "testimonials": []
+  },
+  "experience": {
+    "home": {
+      "bestsellersTitle": "Featured Collection",
+      "bestsellersSubtitle": "Discover Aura Jewels",
+      "rental": {
+        "enabled": false,
+        "eyebrow": "Aura Jewels",
+        "title": "Rent Jewellery",
+        "subtitle": "Explore jewellery available for your dates.",
+        "cta": "Browse rentals",
+        "link": "/rentals",
+        "image": "/assets/aura/bridal-choker.png"
+      },
+      "audiences": [],
+      "sections": [
+        {
+          "title": "New Arrivals",
+          "subtitle": "Discover our latest jewellery",
+          "source": "newest",
+          "limit": 4,
+          "enabled": true
+        }
+      ]
+    },
+    "newsletter": {
+      "enabled": true,
+      "title": "Stay in the Loop",
+      "subtitle": "Get updates from Aura Jewels.",
+      "button": "Subscribe"
+    },
+    "benefits": [
+      {
+        "icon": "truck",
+        "title": "Delivery",
+        "subtitle": "Choose an available courier at checkout"
+      },
+      {
+        "icon": "shield",
+        "title": "Secure Payments",
+        "subtitle": "Protected provider checkout"
+      },
+      {
+        "icon": "returns",
+        "title": "Easy Returns",
+        "subtitle": "Subject to our return policy"
+      },
+      {
+        "icon": "support",
+        "title": "Studio Support",
+        "subtitle": "Contact Aura Jewels for help"
+      }
+    ],
+    "footer": {
+      "signature": "Fine Jewellery",
+      "groups": [
+        {
+          "title": "Shop",
+          "links": [
+            {
+              "label": "Collections",
+              "to": "/collections"
+            },
+            {
+              "label": "Rings",
+              "to": "/shop?category=Rings"
+            }
+          ]
+        },
+        {
+          "title": "Help",
+          "links": [
+            {
+              "label": "Contact",
+              "to": "/contact"
+            },
+            {
+              "label": "Returns",
+              "to": "/info/returns"
+            }
+          ]
+        }
+      ]
+    },
+    "collection": {
+      "title": "Our Collections",
+      "subtitle": "Curated jewellery for every occasion.",
+      "rentalTitle": "Rent Jewellery",
+      "rentalSubtitle": "Find jewellery available for your dates.",
+      "image": "/assets/aura/bridal-choker.png"
+    },
+    "campaign": {
+      "enabled": true,
+      "title": "Bridal Collection",
+      "image": "/assets/aura/bridal-choker.png",
+      "cta": "Explore Bridal",
+      "link": "/shop?category=Bridal%20Collection"
+    },
+    "faq": [
+      {
+        "question": "Where can I track my order?",
+        "answer": "Open My Orders to view order status and tracking details."
+      }
+    ],
+    "sizeChart": {
+      "title": "Jewellery sizing",
+      "subtitle": "Choose an available size on the product page.",
+      "rows": [],
+      "note": "Contact Aura Jewels if you need help choosing a size."
+    },
+    "cartOffer": {
+      "enabled": false,
+      "title": "",
+      "subtitle": "",
+      "code": ""
+    }
+  },
+  "brand": "Aura Jewels",
+  "tagline": "Fine Jewellery",
+  "announcement": "Certified jewellery, easy returns, and free shipping on eligible orders.",
+  "logoSvg": "",
+  "theme": {
+    "accent": "#80511f",
+    "background": "#faf6f2"
+  },
+  "hero": {
+    "eyebrow": "Aura Jewels",
+    "title": "Timeless Jewellery for Every Story",
+    "subtitle": "Discover elegant jewellery for celebrations and everyday wear.",
+    "image": "/assets/aura/bridal-choker.png",
+    "background": "/assets/aura/bridal-choker.png",
+    "foreground": "/assets/aura/bridal-choker.png",
+    "layered": false,
+    "cta": "Shop Collection",
+    "link": "/collections"
+  },
+  "categories": [
+    {
+      "name": "Rings",
+      "subtitle": "Diamond and gemstone designs",
+      "image": "/assets/aura/bloom-ring.png",
+      "color": "#eed9c8",
+      "filter": "Rings"
+    },
+    {
+      "name": "Earrings",
+      "subtitle": "From pearl drops to emerald accents",
+      "image": "/assets/aura/pearl-jhumka.png",
+      "color": "#e9cfb9",
+      "filter": "Earrings"
+    },
+    {
+      "name": "Bridal Collection",
+      "subtitle": "Jewellery for your special day",
+      "image": "/assets/aura/bridal-choker.png",
+      "color": "#cfac87",
+      "filter": "Bridal Collection"
+    }
+  ],
+  "contact": {
+    "email": "support@aurajewels.com",
+    "phone": "+91 98765 43210",
+    "address": "Vijay Nagar, Indore, Madhya Pradesh, India"
+  },
+  "paymentProvider": "cod",
+  "codEnabled": true,
+  "shippingThreshold": 1999,
+  "shippingFee": 99,
+  "instagram": "https://www.instagram.com/"
+}

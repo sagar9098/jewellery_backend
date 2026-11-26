@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { seoInput } from '../../shared/utils/seo.validation.js';
+import { loadStorefrontSeo, saveStorefrontSeo } from '../storefront/storefront-seo.js';
 import * as controller from './admin.controller.js';
 import { auth, admin, safeId, loginLimit, upload } from '../../shared/helpers/controller-context.js';
 const router = Router();
@@ -18,6 +20,12 @@ router.post("/api/admin/carriers", controller.postAdminCarriers);
 router.put("/api/admin/carriers/:id", safeId, controller.putAdminCarriersById);
 router.delete("/api/admin/carriers/:id", safeId, controller.deleteAdminCarriersById);
 router.get("/api/admin/settings", controller.getAdminSettings);
+router.get('/api/admin/storefront-seo', async (_req, res) => res.json(await loadStorefrontSeo()));
+router.put('/api/admin/storefront-seo', async (req, res) => {
+  const value = seoInput.parse(req.body);
+  await saveStorefrontSeo(value);
+  res.json(value);
+});
 router.put("/api/admin/settings", controller.putAdminSettings);
 router.put("/api/admin/integrations", controller.putAdminIntegrations);
 router.get("/api/admin/messages", controller.getAdminMessages);

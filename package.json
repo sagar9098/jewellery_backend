@@ -1,5 +1,5 @@
 {
-  "name": "lehengas-backend",
+  "name": "aura-jewels-backend",
   "private": true,
   "type": "module",
   "scripts": {
@@ -31,23 +31,23 @@
     "supertest": "^7.1.4"
   },
   "version": "1.0.0",
-  "description": "Noore MERN commerce backend with sales, rentals, payments, delivery services and Cloudinary",
+  "description": "Aura Jewels commerce and admin API",
   "engines": {
     "node": ">=22.12"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sagar9098/lehengas_backend.git"
+    "url": "git+https://github.com/sagar9098/jewellery_backend.git"
   },
-  "homepage": "https://github.com/sagar9098/lehengas_backend#readme",
+  "homepage": "https://github.com/sagar9098/jewellery_backend#readme",
   "bugs": {
-    "url": "https://github.com/sagar9098/lehengas_backend/issues"
+    "url": "https://github.com/sagar9098/jewellery_backend/issues"
   },
   "keywords": [
     "nodejs",
     "express",
     "mongodb",
-    "lehengas",
+    "jewellery",
     "ecommerce",
     "rentals",
     "razorpay",

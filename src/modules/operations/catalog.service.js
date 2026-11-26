@@ -38,8 +38,8 @@ export async function catalogFacets() {
     subcategories: values('subcategory')
   };
 }
-export async function ensureCatalogMetadata() {
-  const products = await Product.find().sort({active:-1,_id:1});
+export async function ensureCatalogMetadata(filter = {}) {
+  const products = await Product.find(filter).sort({active:-1,_id:1});
   for (const p of products) {
     const audience=p.audience||'Women';
     async function category(name,parent=null){

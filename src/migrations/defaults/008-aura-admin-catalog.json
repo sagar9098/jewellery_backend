@@ -1,0 +1,29 @@
+{
+  "legacyMediaFiles": [
+    "images/hq/pink-product.png", "images/hq/red-product.png", "images/hq/ivory-product.png",
+    "images/hq/lavender-product.png", "images/hq/maroon-product.png",
+    "images/layers/palace-background.png", "images/layers/hero-model.png",
+    "images/layers/pink-model.png", "images/layers/red-model.png", "images/layers/ivory-model.png",
+    "images/layers/lavender-model.png", "images/layers/maroon-model.png", "images/layers/pink-garment.png"
+  ],
+  "site": {
+    "brand": "Aura Jewels",
+    "tagline": "Fine Jewellery",
+    "announcement": "Certified jewellery, easy returns, and free shipping on eligible orders.",
+    "logoSvg": "",
+    "theme": { "accent": "#80511f", "background": "#faf6f2" },
+    "hero": {
+      "eyebrow": "Aura Jewels", "title": "Timeless Jewellery for Every Story",
+      "subtitle": "Discover elegant jewellery for celebrations and everyday wear.",
+      "image": "/assets/aura/bridal-choker.png", "background": "/assets/aura/bridal-choker.png",
+      "foreground": "/assets/aura/bridal-choker.png", "layered": false, "cta": "Shop Collection", "link": "/collections"
+    },
+    "categories": [
+      { "name": "Rings", "subtitle": "Diamond and gemstone designs", "image": "/assets/aura/bloom-ring.png", "color": "#eed9c8", "filter": "Rings" },
+      { "name": "Earrings", "subtitle": "From pearl drops to emerald accents", "image": "/assets/aura/pearl-jhumka.png", "color": "#e9cfb9", "filter": "Earrings" },
+      { "name": "Bridal Collection", "subtitle": "Jewellery for your special day", "image": "/assets/aura/bridal-choker.png", "color": "#cfac87", "filter": "Bridal Collection" }
+    ],
+    "contact": { "email": "support@aurajewels.com", "phone": "+91 98765 43210", "address": "Vijay Nagar, Indore, Madhya Pradesh, India" },
+    "socialProof": { "enabled": true, "heading": "What Our Customers Say", "audienceCount": 0, "audienceLabel": "customers", "subtitle": "", "testimonials": [] }
+  }
+}

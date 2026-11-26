@@ -3,6 +3,7 @@ import { Schema, model, address, layer, transform } from '../../shared/helpers/m
 export const Media = model('Media', new Schema({
   name: String,
   src: String,
+  legacySample: Boolean,
   kind: {
     type: String,
     enum: ['photo', 'background', 'model', 'garment', 'overlay'],

@@ -8,26 +8,31 @@ import { prepareSeedMedia, migrateSeedMedia } from './media.seed.js';
 import { ensureCatalogMetadata } from '../../modules/operations/catalog.service.js';
 export const seedCatalog = [['floral-pink-lehenga', 'Floral Pink Lehenga', 12999, 16999, 'Party Wear', 'Pink', '#ed99b5', 'Net', 'pink-product', 'New', 'pink'], ['royal-red-bridal-lehenga', 'Royal Red Bridal Lehenga', 24999, 29999, 'Bridal', 'Red', '#a51629', 'Silk', 'red-product', 'Best Seller', 'red'], ['designer-ivory-lehenga', 'Designer Ivory Lehenga', 18999, 22999, 'Designer', 'Ivory', '#e4cfab', 'Silk', 'ivory-product', 'Trending', 'ivory'], ['lavender-party-wear', 'Lavender Party Wear', 14999, 18999, 'Party Wear', 'Lavender', '#bda9d8', 'Net', 'lavender-product', '', 'lavender'], ['maroon-wedding-lehenga', 'Maroon Wedding Lehenga', 20999, 25999, 'Reception', 'Maroon', '#6f162c', 'Velvet', 'maroon-product', '', 'maroon'], ['peach-designer-lehenga', 'Peach Designer Lehenga', 15999, 19999, 'Designer', 'Pink', '#ecb3b0', 'Georgette', 'pink-product', '', 'pink'], ['heritage-red-silk-lehenga', 'Heritage Red Silk Lehenga', 28999, 34999, 'Bridal', 'Red', '#a51629', 'Silk', 'red-product', '', 'red'], ['ivory-garden-lehenga', 'Ivory Garden Lehenga', 21999, 26999, 'Reception', 'Ivory', '#e4cfab', 'Georgette', 'ivory-product', '', 'ivory']];
 export async function seedDatabase({
-  force = false, cloudinary = production
+  force = false, cloudinary = production, demoAccounts = !production && process.env.SEED_DEMO_ACCOUNTS !== 'false'
 } = {}) {
   if (!config.adminPassword) throw new Error('Set ADMIN_PASSWORD before seeding a production database.');
   const mediaUrls = cloudinary ? await prepareSeedMedia() : {};
   if (cloudinary) await migrateSeedMedia(mediaUrls);
   const image = name => mediaUrls['/assets/images/hq/' + name + '.png'] || '/assets/images/hq/' + name + '.png';
   const layer = name => mediaUrls['/assets/images/layers/' + name + '.png'] || '/assets/images/layers/' + name + '.png';
+  const auraSite = await Setting.exists({ key: 'site', 'value.brand': 'Aura Jewels' });
   let admin = await User.findOne({
     email: config.adminEmail
   });
   if (!admin) admin = await User.create({
-    name: 'Nooré Studio',
+    name: auraSite ? 'Aura Jewels Studio' : 'Noor\u00e9 Studio',
     email: config.adminEmail,
     passwordHash: await bcrypt.hash(config.adminPassword, 12),
     role: 'admin'
   });
-  let customer = !production ? await User.findOne({
+  if (auraSite && admin.role === 'admin' && ['Noor\u00e9 Studio', 'Noor\u00c3\u00a9 Studio'].includes(admin.name)) {
+    admin.name = 'Aura Jewels Studio';
+    await admin.save();
+  }
+  let customer = demoAccounts ? await User.findOne({
     email: 'sagar@example.com'
   }) : null;
-  if (!production && !customer) customer = await User.create({
+  if (demoAccounts && !customer) customer = await User.create({
     name: 'Sagar Patel',
     email: 'sagar@example.com',
     passwordHash: await bcrypt.hash('Sagar@1234', 12),
@@ -187,7 +192,7 @@ export async function seedDatabase({
   });
   await Setting.updateOne({
     key: 'site'
-  }, force ? {
+  }, force && !auraSite ? {
     $set: {
       value: content
     }
@@ -202,7 +207,7 @@ export async function seedDatabase({
     key: 'site'
   });
   savedSite.value = {
-    ...content,
+    ...(!auraSite && content),
     ...savedSite.value,
     theme: {
       ...content.theme,
@@ -285,7 +290,7 @@ export async function seedDatabase({
       });
     }
   }
-  if (!production) fs.writeFileSync(path.join(ROOT, '.local', 'demo-credentials.json'), JSON.stringify({
+  if (demoAccounts) fs.writeFileSync(path.join(ROOT, '.local', 'demo-credentials.json'), JSON.stringify({
     admin: {
       email: config.adminEmail,
       password: process.env.ADMIN_PASSWORD ? 'Use ADMIN_PASSWORD from your environment' : config.adminPassword

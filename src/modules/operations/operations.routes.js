@@ -72,8 +72,21 @@ router.get('/api/search/suggestions', async (req, res) => {
     }
   }).select('name slug images price').limit(6));
 });
+async function auraTaxonomyFilter(resource) {
+  const products = await Product.find().select('brand category subcategory fabric color variants.size variants.color').lean();
+  const values = products => products.flatMap(product => resource === 'categories'
+    ? [['category', product.category], ['category', product.subcategory]]
+    : [['brand', product.brand], ['fabric', product.fabric], ['color', product.color],
+      ...(product.variants || []).flatMap(variant => [['size', variant.size], ['color', variant.color]])]
+  ).filter(([, name]) => name);
+  const aura = new Set(values(products.filter(p => p.brand === 'Aura Jewels')).map(pair => JSON.stringify(pair)));
+  const legacy = [...new Set(values(products.filter(p => p.brand !== 'Aura Jewels')).map(pair => JSON.stringify(pair)))]
+    .filter(pair => !aura.has(pair)).map(pair => JSON.parse(pair));
+  if (!legacy.length) return {};
+  return { $nor: legacy.map(([kind, name]) => resource === 'categories' ? { name } : { kind, name }) };
+}
 for (const [resource, model, schema] of [['categories', Category, categoryInput], ['attributes', Attribute, attributeInput]]) {
-  router.get('/api/admin/' + resource, (req, res) => list(req, res, model));
+  router.get('/api/admin/' + resource, async (req, res) => list(req, res, model, req.query.store === 'aura' ? await auraTaxonomyFilter(resource) : {}));
   const save = async (req, res) => {
     const data = schema.parse(req.body);
     const key = req.params.id ? id.parse(req.params.id) : null;
@@ -433,6 +446,7 @@ router.get('/api/admin/reports', async (req, res) => {
     to = req.query.to ? new Date(date.parse(req.query.to) + 'T23:59:59.999Z') : new Date();
   if (!Number.isFinite(+from) || !Number.isFinite(+to) || from > to) fail(400, 'Choose a valid date range.');
   const orders = await Order.find({
+    ...(req.query.store === 'aura' ? { 'items.product': { $in: await Product.distinct('_id', { brand: 'Aura Jewels' }) } } : {}),
     createdAt: {
       $gte: from,
       $lte: to
@@ -462,7 +476,7 @@ router.get('/api/admin/reports', async (req, res) => {
       createdAt: o.createdAt
     })),
     lowStock: await Product.find({
-      active: true,
+      ...(req.query.store === 'aura' ? { brand: 'Aura Jewels' } : {}), active: true,
       variants: {
         $elemMatch: {
           stock: {

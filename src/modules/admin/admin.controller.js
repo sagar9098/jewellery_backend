@@ -6,17 +6,19 @@ import { seoInput, socialProofInput } from '../../shared/utils/seo.validation.js
 import { mongoose, fs, path, crypto, ROOT, config, production, z, bcrypt, Product, User, Order, Coupon, Setting, Media, Carrier, Subscriber, Message, auth, admin, sessionCookie, publicUser, encrypt, cleanSvg, fail, publicPayments, integrations, beginPayment, verifyRazorpay, refreshStripe, calculateCart, createOrder, changeOrderStatus, loginLimit, id, email, address, image, transform, productInput, carrierInput, safeId, cartInput, couponInput, uploads, upload } from '../../shared/helpers/controller-context.js';
 export const getAdminDashboard = async (req, res) => {
   const orderFilter={};
+  const productFilter = req.query.store === 'aura' ? { brand: 'Aura Jewels' } : {};
+  if (req.query.store === 'aura') orderFilter['items.product'] = { $in: await Product.distinct('_id', productFilter) };
   for(const [key,operator] of [['from','$gte'],['to','$lte']])if(req.query[key]){const value=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(req.query[key]);orderFilter.createdAt={...orderFilter.createdAt,[operator]:new Date(value+(key==='to'?'T23:59:59.999Z':'T00:00:00.000Z'))};}
   if (Object.values(orderFilter.createdAt || {}).some(d => !Number.isFinite(d.getTime()))) fail(400, 'Choose valid dates.');
   if(orderFilter.createdAt?.$gte>orderFilter.createdAt?.$lte)fail(400,'Choose a valid date range.');
   const [orders, products, customers, recent, lowStock, subscribers] = await Promise.all([Order.find(orderFilter), Product.countDocuments({
-    active: true
+    ...productFilter, active: true
   }), User.countDocuments({
     role: 'customer'
   }), Order.find(orderFilter).populate('user', 'name email').sort({
     createdAt: -1
   }).limit(6), Product.find({
-    active: true,
+    ...productFilter, active: true,
     variants: {
       $elemMatch: {
         stock: {
@@ -53,7 +55,7 @@ export const getAdminDashboard = async (req, res) => {
     pending: orders.filter(o => o.status === 'Processing').length
   });
 };
-export const getAdminProducts = async (req, res) => res.json(await Product.find().sort({
+export const getAdminProducts = async (req, res) => res.json(await Product.find(req.query.store === 'aura' ? { brand: 'Aura Jewels' } : {}).sort({
   createdAt: -1
 }));
 export const postAdminProducts = async (req, res) => res.status(201).json(await saveAdminProduct(req.user._id, null, req.body));
@@ -70,9 +72,12 @@ export const deleteAdminProductsById = async (req, res) => {
     ok: true
   });
 };
-export const getAdminOrders = async (req, res) => res.json(await Order.find().populate('user', 'name email').sort({
-  createdAt: -1
-}));
+export const getAdminOrders = async (req, res) => {
+  const filter = req.query.store === 'aura'
+    ? { 'items.product': { $in: await Product.distinct('_id', { brand: 'Aura Jewels' }) } }
+    : {};
+  res.json(await Order.find(filter).populate('user', 'name email').sort({ createdAt: -1 }));
+};
 export const putAdminOrdersById = async (req, res) => {
   const d = z.object({
     status: z.enum(['Pending', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Returned', 'Cancelled']),
@@ -245,7 +250,7 @@ export const putAdminMessagesByIdRead = async (req, res) => {
 export const getAdminSubscribers = async (req, res) => res.json(await Subscriber.find().sort({
   createdAt: -1
 }));
-export const getAdminMedia = async (req, res) => res.json(await Media.find().sort({
+export const getAdminMedia = async (req, res) => res.json(await Media.find(req.query.store === 'aura' ? { legacySample: { $ne: true } } : {}).sort({
   createdAt: -1
 }));
 export const postAdminMedia = async (req, res) => {

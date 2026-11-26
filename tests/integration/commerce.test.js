@@ -47,7 +47,7 @@ test('production seed uploads all image assets, migrates references and reuses c
  };
  try{
   await seedDatabase({cloudinary:true});
-  assert.equal(calls,21);
+  assert.equal(calls,36);
   const updated=await Product.findById(product._id);
   assert.equal(updated.price,13777);assert.equal(updated.variants[0].stock,17);
   for(const p of await Product.find({slug:{$in:['floral-pink-lehenga','royal-red-bridal-lehenga','designer-ivory-lehenga','lavender-party-wear','maroon-wedding-lehenga','peach-designer-lehenga','heritage-red-silk-lehenga','ivory-garden-lehenga']}})){
@@ -56,13 +56,14 @@ test('production seed uploads all image assets, migrates references and reuses c
    assert.ok(p.studio.model.startsWith('https://res.cloudinary.com/'));
   }
   const site=(await request(app).get('/api/site')).body;
-  assert.equal(Object.keys(site.mediaUrls).length,21);
+  assert.equal(Object.keys(site.mediaUrls).length,36);
+  assert.ok(site.mediaUrls['/assets/aura/bloom-ring.png'].startsWith('https://res.cloudinary.com/'));
   assert.ok(site.hero.image.startsWith('https://res.cloudinary.com/'));
   assert.ok(!JSON.stringify(site).includes('test-cloud-secret'));
   const order=await Order.findOne({'items.0.image':{$exists:true}});
   assert.ok(order.items.every(item=>item.image.startsWith('https://res.cloudinary.com/')));
   await seedDatabase({cloudinary:true});
-  assert.equal(calls,21);
+  assert.equal(calls,36);
  }finally{globalThis.fetch=originalFetch}
 });
 

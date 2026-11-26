@@ -188,7 +188,7 @@ test('dry-run and status do not mutate documents, migration history or indexes',
     dryRun: true
   });
   assert.equal(report.issues.length, 0, JSON.stringify(report.issues));
-  assert.equal(report.migrations.length, 4);
+  assert.equal(report.migrations.length, 9);
   assert.ok(report.migrations[0].summary.missingSkus > 0);
   assert.equal((await status(connection))[0].state, 'pending');
   assert.equal(await snapshot(), before);
@@ -197,7 +197,9 @@ test('dry-run and status do not mutate documents, migration history or indexes',
 test('versioned migrations preserve merchant data, backfill legacy records and are idempotent', async () => {
   await fixture();
   const response = await run(connection);
-  assert.equal(response.applied.length, 4);
+  assert.equal(response.applied.length, 9);
+  assert.equal(await db.collection('products').countDocuments({ brand: 'Aura Jewels' }), 15);
+  assert.equal(await db.collection('media').countDocuments({ src: /^\/assets\/aura\// }), 15);
   const p = await db.collection('products').findOne({
     _id: ids.product
   });
@@ -408,7 +410,7 @@ test('bounded migration runs preserve ordering and verification catches incomple
   });
   assert.deepEqual(first.applied.map(m => m.id), ['001-catalog', '002-settings']);
   assert.equal((await verify(connection)).ok, false);
-  assert.deepEqual((await run(connection)).applied.map(m => m.id), ['003-accounts-orders', '004-indexes']);
+  assert.deepEqual((await run(connection)).applied.map(m => m.id), ['003-accounts-orders', '004-indexes', '005-aura-jewels', '006-aura-jewels-new-arrivals', '007-aura-storefront-seo', '008-aura-admin-catalog', '009-aura-site-defaults']);
   assert.equal((await verify(connection)).ok, true);
   await assert.rejects(plan(connection, {
     to: 'missing'
@@ -454,7 +456,7 @@ test('CLI rehearses plan, apply, status and verification against the isolated da
   const applied = await exec(process.execPath, [file.pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'up'], {
     env
   });
-  assert.equal(JSON.parse(applied.stdout).applied.length, 4);
+  assert.equal(JSON.parse(applied.stdout).applied.length, 9);
   const checked = await exec(process.execPath, [file.pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'verify'], {
     env
   });
